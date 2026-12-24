@@ -6,7 +6,7 @@ vocabularies:
 bundles:
   - namespace: example-payments
     source: git
-    repo: https://github.com/DavidROliverBA/ai-xf-format
+    repo: https://github.com/DavidROliverUK/ai-xf-format
     ref: "1408535"
     subdir: examples
   - namespace: data-eng

@@ -882,7 +882,7 @@ vocabularies:                       # federation-wide (§9.3); bundles MAY overr
 bundles:
   - namespace: example-payments
     source: git
-    repo: https://github.com/DavidROliverBA/ai-xf-format
+    repo: https://github.com/DavidROliverUK/ai-xf-format
     ref: 1408535                     # the exact commit held
     subdir: examples                 # bundle root, relative to the repo root
   - namespace: data-eng
