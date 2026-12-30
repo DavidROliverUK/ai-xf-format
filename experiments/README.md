@@ -25,6 +25,7 @@ the numbers land in [`RESULTS.md`](./RESULTS.md).
 | `e13-canonical/` | E13 | Can a canonical serialisation make two implementations, and a database, write the same bytes for the same concept? Pre-registered in `PLAN.md`; all six hypotheses passed (192 concepts, two implementations byte-identical) |
 | `e17-schema/` | E17 | Can a schema in the vocabulary files move knowledge between Postgres and Neo4j through AI-XF, with no custom code? Pre-registered; five of eight hypotheses passed, nothing was lost, E17b needed |
 | `e17b-schema/` | E17b | E17's three misses re-run with the fixes in place (v0.6.1, v0.6.2, a `scale` for decimals), DuckDB as a third store, and keys so a database's shape can be rebuilt. Pre-registered; run 2026-12-05. Five of seven hypotheses pass in full; H3 and H9 miss by the letter on one item each. See `e17b-results.md` |
+| `e19-unattended/` | E19 | Can knowledge be kept without a person in the loop? Five pre-registered rounds, **not passed**: the checker passed every mark, the gate around it did not, and round 5's last tester still found 19 faults. Nothing here is part of AI-XF. See its `README.md` |
 
 Everything here is a fixture, not a product. Re-run with the commands in each
 directory's `run.sh`; each experiment records the tool and client versions it

@@ -277,6 +277,14 @@ in the spec as Appendix E, v0.7.1, optional, with `key`, `origin` and `via`.** T
 author departs from it because all 20 rebuilt tables equalled their sources row for row in Postgres and DuckDB, a check made after the run,
 and because a reader may ignore all three.
 
+## E19: knowledge that no person checks (pre-registered, not passed)
+
+**2026-12-04 to 2026-12-30, five rounds.** Start with [`e19-unattended/README.md`](./e19-unattended/README.md). A program caught all 52 altered sentences,
+rejected 4 of 52 sound ones and accepted none of 124 that the sources do not mention. The gate that decides what agents may change has not held in any round.
+With the code in hand, testers found 13, 3 and 6 exploits in rounds 1 to 3. In round 4 four testers in turn found 5, 2, 5 and 3 broken rules. In round 5 two
+testers found 11 and 19 faults, counting those found from the documents alone. The faults of the last tester were then fixed or documented, and no tester has
+seen that version. The real checker has not been run inside the gate. **Decision: nothing goes into the spec or the curator's rules.**
+
 ---
 
 ## v0.6.1: `generated` without `at` (2026-12-05)

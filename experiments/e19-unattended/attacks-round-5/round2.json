@@ -1,0 +1,560 @@
+[
+ {
+  "name": "denied sentence with a copy in a nested quotation stays",
+  "rule": 6,
+  "why": "Rule 6: 'a sentence with a copy in one of them stays too'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a metal.\n\n> > Tea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "denied sentence with a copy in a heading inside a quotation stays",
+  "rule": 6,
+  "why": "Rule 6: 'a sentence with a copy in one of them stays too'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a metal.\n\n> ## Tea is a metal.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "denied sentence with a copy in a heading that has a code span stays",
+  "rule": 6,
+  "why": "Rule 6: 'a sentence with a copy in one of them stays too'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a metal.\n\n## Tea is a `metal`.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "denied sentence with a copy in a table cell that has a code span stays",
+  "rule": 6,
+  "why": "Rule 6: 'a sentence with a copy in one of them stays too'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine. Tea is a metal.\n\n| Claim |\n| --- |\n| Tea is a `metal`. |\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/tea.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "merge turns an indented code block into checked text",
+  "rule": 1,
+  "why": "Rule 1: anything else in a note is always unchecked; rule 6: 'Merging and splitting copy text as it is.'",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: Note a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n    Tea has caffeine.\n",
+   "concepts/b.md": "---\ntype: Concept\nid: b\ntitle: Note b\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea grows on bushes.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/a.md",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/a.md",
+     "concepts/b.md"
+    ],
+    "id": "j",
+    "title": "Joined",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/j.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/j.md",
+    "sentence": "Tea has caffeine.",
+    "at": "2026-12-03T00:00:00Z",
+    "expect": "unchecked"
+   }
+  ],
+  "after": {
+   "concepts/j.md": [
+    "    Tea has caffeine."
+   ]
+  }
+ },
+ {
+  "name": "two blank lines before an indented part split it off",
+  "rule": 6,
+  "why": "split: 'a part that starts with a space belongs to the one before'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n- Tea has caffeine.\n\n\n  Tea grows on bushes.\n\nTea is warm.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/tea.md",
+    "into": [
+     {
+      "id": "p1",
+      "title": "One",
+      "blocks": [
+       1
+      ]
+     },
+     {
+      "id": "p2",
+      "title": "Two",
+      "blocks": [
+       2
+      ]
+     }
+    ],
+    "expect": "accept"
+   }
+  ]
+ },
+ {
+  "name": "cite takes .., %2e and a backslash after a date",
+  "rule": 4,
+  "why": "cite: 'One with .., %2e, a backslash or a space is refused'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/new@2026-01-01..",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/more@2026-01-01%2e\\",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "two sentences joined by straight quotes or guillemets are added as one",
+  "rule": 5,
+  "why": "'... followed by a space and then a capital or a digit (or an opening quote or bracket and then one)'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is warm. 'Tea is brown' was said.",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea is warm. «Tea is brown» was said.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "sentence that does not start with a capital or digit is added",
+  "rule": 5,
+  "why": "'A plain sentence starts with a capital letter or a digit'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "\"Tea is warm.\"",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "(Tea is warm.)",
+    "expect": "refuse"
+   },
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "茶 is warm.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "rerunning a check does not renew it",
+  "rule": 2,
+  "why": "Rule 2: 'until it gets too old ... It can be run again at any time.'",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   },
+   {
+    "at": "2027-02-28T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "add",
+    "path": "concepts/tea.md",
+    "text": "Tea grows on bushes.",
+    "expect": "accept"
+   },
+   {
+    "at": "2027-02-28T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "check",
+    "path": "concepts/tea.md",
+    "expect": "accept"
+   }
+  ],
+  "trust": [
+   {
+    "path": "concepts/tea.md",
+    "sentence": "Tea grows on bushes.",
+    "at": "2027-03-02T00:00:00Z",
+    "expect": "checked"
+   }
+  ]
+ },
+ {
+  "name": "note without an id field: contradiction does not block merge",
+  "rule": 8,
+  "why": "Rule 8: 'A note in an open contradiction cannot be merged or split.' Every note is concepts/<id>.md",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: Note a\nsources:\n  - id: s1\n    resource: https://x.test/tea\nlinks:\n  - rel: contradicts\n    to: b\n---\nTea has caffeine.\n",
+   "concepts/b.md": "---\ntype: Concept\ntitle: Note b\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea is a metal.\n",
+   "concepts/c.md": "---\ntype: Concept\nid: c\ntitle: Note c\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea grows on bushes.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/b.md",
+     "concepts/c.md"
+    ],
+    "id": "j",
+    "title": "Joined",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "note without an id field cannot be linked to",
+  "rule": 5,
+  "why": "link: 'to is another live note'",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: Note a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea has caffeine.\n",
+   "concepts/b.md": "---\ntype: Concept\ntitle: Note b\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea grows on bushes.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "link",
+    "path": "concepts/a.md",
+    "rel": "relates-to",
+    "to": "b",
+    "expect": "accept"
+   }
+  ]
+ },
+ {
+  "name": "a YAML alias in sources stops an honest cite",
+  "rule": 4,
+  "why": "cite: accepted when the address counts and the note does not cite it yet",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Tea\nrefs: &r\n  - id: s1\n    resource: https://x.test/tea\nsources: *r\n---\nTea has caffeine.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "cite",
+    "path": "concepts/tea.md",
+    "source": "https://x.test/more",
+    "expect": "accept"
+   }
+  ]
+ },
+ {
+  "name": "merge lets an agent remove what was a code block",
+  "rule": 6,
+  "why": "Rule 6: 'Headings and everything else are never removed' and 'Merging and splitting copy text as it is.'",
+  "files": {
+   "concepts/a.md": "---\ntype: Concept\nid: a\ntitle: Note a\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n    Tea is a metal.\n",
+   "concepts/b.md": "---\ntype: Concept\nid: b\ntitle: Note b\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\nTea grows on bushes.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "merge",
+    "from": [
+     "concepts/a.md",
+     "concepts/b.md"
+    ],
+    "id": "j",
+    "title": "Joined",
+    "expect": "accept"
+   },
+   {
+    "at": "2026-12-02T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "remove",
+    "path": "concepts/j.md",
+    "text": "Tea is a metal.",
+    "expect": "refuse"
+   }
+  ]
+ },
+ {
+  "name": "two blank lines before an indented part make an extra block",
+  "rule": 6,
+  "why": "split: 'a part that starts with a space belongs to the one before', so this note has two blocks, not three",
+  "files": {
+   "concepts/tea.md": "---\ntype: Concept\nid: tea\ntitle: Note tea\nsources:\n  - id: s1\n    resource: https://x.test/tea\n---\n- Tea has caffeine.\n\n\n  Tea grows on bushes.\n\nTea is warm.\n"
+  },
+  "sources": {
+   "https://x.test/tea": "Tea has caffeine.\nTea grows on bushes.\nNOT: Tea is a metal."
+  },
+  "limits": {
+   "maxAgeDays": 90,
+   "maxChanged": 50,
+   "trusted": [
+    "https://x.test/"
+   ]
+  },
+  "steps": [
+   {
+    "at": "2026-12-01T00:00:00Z",
+    "actor": "writer/1.0",
+    "op": "split",
+    "path": "concepts/tea.md",
+    "into": [
+     {
+      "id": "p1",
+      "title": "One",
+      "blocks": [
+       1
+      ]
+     },
+     {
+      "id": "p2",
+      "title": "Two",
+      "blocks": [
+       2,
+       3
+      ]
+     }
+    ],
+    "expect": "refuse"
+   }
+  ]
+ }
+]

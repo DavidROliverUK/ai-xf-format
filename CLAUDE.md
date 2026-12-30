@@ -8,7 +8,7 @@ AI-XF is a **specification** rather than an application: a markdown + YAML-front
 - `CURATOR.md`: non-normative curation policy.
 - `examples/`: the worked bundle. It must pass at Level 3, and it doubles as the `payments` namespace in the experiments.
 - `tools/ai-xf-validate.py`: the reference validator. `tools/ai-xf-canon.py` is the reference canonicaliser (SPEC §5.7, Appendix D; needs PyYAML). `tools/ai-xf-log.py` reads change records (SPEC §10.2; needs PyYAML). `tools/ai-xf-schema.py` compares a bundle with the schema it declares (SPEC Appendix E; needs PyYAML).
-- `experiments/`: runnable, mostly pre-registered evidence (E1–E17b, E20, E21) behind each rule, summarised in `experiments/RESULTS.md`.
+- `experiments/`: runnable, mostly pre-registered evidence (E1–E17b, E19–E21) behind each rule, summarised in `experiments/RESULTS.md`. E19 (`e19-unattended/`) did not pass, so its rules are not part of AI-XF.
 
 ## Commands
 
