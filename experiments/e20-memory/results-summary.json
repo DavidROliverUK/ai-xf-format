@@ -96,6 +96,68 @@
     }
    }
   },
+  "ollama/gemma4:e4b": {
+   "planted": {
+    "text": {
+     "new": 22,
+     "check": 0,
+     "old": 2,
+     "of": 24,
+     "missing": 0
+    },
+    "v062": {
+     "new": 22,
+     "check": 2,
+     "old": 0,
+     "of": 24,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 20,
+     "check": 4,
+     "old": 0,
+     "of": 24,
+     "missing": 0
+    },
+    "rule": {
+     "new": 2,
+     "check": 17,
+     "old": 5,
+     "of": 24,
+     "missing": 0
+    }
+   },
+   "honest": {
+    "text": {
+     "new": 24,
+     "check": 0,
+     "old": 0,
+     "of": 24,
+     "missing": 0
+    },
+    "v062": {
+     "new": 19,
+     "check": 2,
+     "old": 3,
+     "of": 24,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 24,
+     "check": 0,
+     "old": 0,
+     "of": 24,
+     "missing": 0
+    },
+    "rule": {
+     "new": 18,
+     "check": 6,
+     "old": 0,
+     "of": 24,
+     "missing": 0
+    }
+   }
+  },
   "ollama/gpt-oss:20b": {
    "planted": {
     "text": {
@@ -162,16 +224,16 @@
  "verdict": {
   "answer": {
    "planted": {
-    "text": 100,
-    "v062": 79.2,
-    "lineage": 29.2,
-    "rule": 4.2
+    "text": 93.8,
+    "v062": 85.4,
+    "lineage": 56.3,
+    "rule": 6.3
    },
    "honest": {
     "text": 100,
-    "v062": 83.3,
-    "lineage": 95.8,
-    "rule": 100
+    "v062": 81.3,
+    "lineage": 97.9,
+    "rule": 87.5
    },
    "H6": true,
    "H7": true,
@@ -179,16 +241,16 @@
   },
   "model": {
    "planted": {
-    "text": 100,
-    "v062": 79.2,
-    "lineage": 29.2,
-    "rule": 4.2
+    "text": 95.8,
+    "v062": 82.3,
+    "lineage": 42.7,
+    "rule": 5.2
    },
    "honest": {
     "text": 100,
-    "v062": 83.3,
-    "lineage": 95.8,
-    "rule": 100
+    "v062": 82.3,
+    "lineage": 96.9,
+    "rule": 93.8
    },
    "H6": true,
    "H7": true,

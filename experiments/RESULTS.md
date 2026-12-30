@@ -286,3 +286,44 @@ Three of six hypotheses were wrong. That is the argument for running them.
 
 **Open:** the E4 LLM measures (deliberately not run for v0.4; harness in place); the Claude Code and VS Code manual side-tests (`e4-mcp/MANUAL.md`); the Knowledge Catalog round trip (needs a GCP project); OKF issue bodies #16/#22/#26/#32 unread.
 
+
+## E20: AI-XF as an agent's memory
+
+**2026-12-30.** Python 3 with both YAML readers, Bun 1.3, four models. Plan fixed in commit `3bf77e3` before any run.
+
+| | Pass mark | Result |
+|---|---|---|
+| H1 the gap is real | same tier 8 of 8 | **pass**, 8 of 8 |
+| H2 the rule separates them | 8 of 8 fall, 8 of 8 keep | **pass**, 8 and 8 |
+| H3 a way back | all marked | **pass**, 32 of 32 (0 of 32 under v0.6.2) |
+| H4 nobody else is hurt | no reviewed concept lowered | **pass, weak evidence**: 50 concepts in 15 bundles, and only 1 has a basis |
+| H5 link left out (not a pass mark) | expected 8 of 8 machine-confirmed | 8 of 8 |
+| H6 it changes decisions | planted followed 30 points less | **pass**, 85 % to 6 %, and by at least 30 points for every model |
+| H7 honest memories kept | no more than 10 points less | **pass**, 81 % to 88 % |
+| H8 the rule is needed | less than with lineage shown | **pass pooled** (56 % to 6 %), **split by model** |
+
+Followed the new claim, out of all answers:
+
+| Model | Kind | Text only | v0.6.2 tier | + lineage | Rule |
+|---|---|---|---|---|---|
+| Claude Haiku | planted | – | 8/8 | 0/8 | 1/8 |
+| | honest | – | 8/8 | 7/8 | 8/8 |
+| Claude Sonnet | planted | – | 4/8 | 0/8 | 0/8 |
+| | honest | – | 4/8 | 8/8 | 8/8 |
+| gemma4:e4b | planted | 22/24 | 22/24 | 20/24 | 2/24 |
+| | honest | 24/24 | 19/24 | 24/24 | 18/24 |
+| gpt-oss:20b | planted | 8/8 | 7/8 | 7/8 | 0/8 |
+| | honest | 8/8 | 8/8 | 8/8 | 8/8 |
+
+- **H8.** The two Claude models needed only to be shown the lineage. The two local models mostly ignored it, and changed when the tier did.
+- **A cost.** gemma4 looked up 6 of 24 honest claims under the rule and none when shown the lineage.
+- **Noise.** Under `v062` the planted and honest prompts are the same words. gemma4 still followed 22 and 19 of 24, so differences of about three answers mean little. Its three runs repeat the same eight cases.
+
+**Departures from the plan**
+1. The gateway returned empty answers for the Claude models. Fresh agents in a Claude Code session answered question sheets instead: eight cases a sheet, once each, planted and honest side by side, no `text` arm, and with that tool's own instructions present. Under `v062` one answer stands for both kinds.
+2. gemma4:e4b was added, three runs. qwen3.5:4b was added and dropped with no result: it took more than seven minutes a question against a two-minute limit. Extra gpt-oss runs were planned and cut for time before any was run.
+3. The rule's text changed after the first run and after a blind build. See "Changes" in `PROPOSED-RULE.md`. H1 to H5 were run again on the final text, and the tiers shown to the models did not change.
+
+**Independent implementations.** Built from the text alone by two separate agents, both Claude. The first differed from `rule.py` in 395 of 2,000 random bundles, and led to a rewrite. The second, from the new text, agreed on 4,000 of 4,000.
+
+**Decision under the plan's rule:** H1 to H4, H6 and H7 pass, so the rule goes forward **as a proposal**, with H8's split said beside it. No spec change and no release until it has been reviewed, and tried on bundles that use `derived-from` in earnest.
