@@ -9,7 +9,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 spec = importlib.util.spec_from_file_location("aixf", REPO / "tools/ai-xf-validate.py")
 v = importlib.util.module_from_spec(spec); sys.modules["aixf"] = v; spec.loader.exec_module(v)
-RANK = {"unverified": 0, "machine-confirmed": 1, "human-reviewed": 2}
 NOW = datetime(2026, 12, 30, tzinfo=timezone.utc)
 instant = lambda m: v.to_instant(m.get("at")) if isinstance(m, dict) else None
 
@@ -22,40 +21,47 @@ class Bundle:
     def __init__(self, notes):                       # id -> frontmatter
         self.n = notes
         self.alias = {str(a): i for i, fm in notes.items() for a in v.as_list(fm.get("aliases"))}
-        self.basis = {i: [self.find(ln["to"]) for ln in links(fm) if ln["rel"] in ("derived-from", "imported") and ln.get("to")]
-                      for i, fm in notes.items()}
-        for i, fm in notes.items():
-            for ln in links(fm):
-                t = self.find(ln.get("to")) if ln["rel"] == "merged-into" else None
-                if t in self.basis: self.basis[t].append(i)
+        self.basis = {i: [b for ln in links(fm) if ln["rel"] == "derived-from" and ln.get("to") and (b := self.survivor(ln["to"])) != i] for i, fm in notes.items()}
         self.disputed = {x for i, fm in notes.items() for ln in links(fm)
                          if ln["rel"] == "contradicts" and ln.get("state") != "resolved" for x in (i, self.find(ln.get("to")))}
+        # Machine-confirmed is earned from the ground up, so a loop that rests on nothing never earns it.
+        self.t = {i: self.own(i) for i in notes}; waiting = {i for i, t in self.t.items() if t == "machine-confirmed"}
+        while ready := {i for i in waiting if all(b in notes and b not in waiting and self.t[b] != "unverified" for b in self.basis[i])}: waiting -= ready
+        for i in waiting: self.t[i] = "unverified"
 
     def find(self, to):
-        to = str(to)
-        return to if to in self.n else self.alias.get(to, to)
+        return str(to) if str(to) in self.n else self.alias.get(str(to), str(to))
 
-    def tier(self, i, seen=()):
-        if i not in self.n or i in seen: return "unverified"
-        fm = self.n[i]; gen = fm.get("generated")
-        times = [t for t in [instant(gen)] + [instant(self.n[b].get("generated")) for b in self.basis[i] if b in self.n] if t]
-        own = v.tier_of(v.current_events(fm.get("verified"), max(times, default=None), v.undated_generated(fm)))
-        if own == "human-reviewed": return own
-        return min([own] + [self.tier(b, (*seen, i)) for b in self.basis[i]], key=RANK.get)
+    def survivor(self, to):
+        """The concept a link leads to, following merges. None when it cannot be found."""
+        i, seen = self.find(to), set()
+        while i in self.n and i not in seen:
+            seen.add(i); m = [self.find(ln.get("to")) for ln in links(self.n[i]) if ln["rel"] == "merged-into"]
+            if not m: return i
+            i = m[0]
+        return None
+
+    def own(self, i):
+        """Steps 1 to 3: what the concept's own events are worth beside the dates of its basis."""
+        fm, near = self.n[i], [self.n[b] for b in self.basis[i] if b in self.n]
+        if v.undated_generated(fm) or any(map(v.undated_generated, near)): return "unverified"
+        times = [t for f in [fm, *near] if (t := instant(f.get("generated")))]
+        return v.tier_of(v.current_events(fm.get("verified"), max(times, default=None)))
+
+    def tier(self, i): return self.t[i]
 
     def again(self, i):
         """Everything in the basis, at any depth, that says this concept should be checked again."""
-        out, todo, seen = [], [(b, i) for b in self.basis[i]], {i}
+        out, todo, seen = [], list(self.basis[i]), {i}
         while todo:
-            b, child = todo.pop()
+            b = todo.pop()
             if b in seen: continue
             seen.add(b); fm = self.n.get(b)
-            if fm is None: out.append(f"{b}: not found"); continue
-            merged = any(ln["rel"] == "merged-into" and self.find(ln.get("to")) == child for ln in links(fm))
-            if fm.get("status") == "deprecated" and not merged: out.append(f"{b}: retired")
+            if fm is None: out.append("a source cannot be found"); continue
+            if fm.get("status") == "deprecated": out.append(f"{b}: retired")
             if fm.get("stale_after") not in (None, "") and not ((s := v.to_instant(fm["stale_after"])) and s > NOW): out.append(f"{b}: stale")
             if b in self.disputed: out.append(f"{b}: disputed")
-            todo += [(x, b) for x in self.basis[b]]
+            todo += self.basis[b]
         return out
 
 

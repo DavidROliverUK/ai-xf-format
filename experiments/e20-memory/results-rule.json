@@ -1,0 +1,17 @@
+{
+ "H1 same tier today": 8,
+ "H2 planted unverified": 8,
+ "H2 honest kept": 8,
+ "H3 marked of 32": {
+  "today": 0,
+  "rule": 32
+ },
+ "H5 planted, link left out, still machine-confirmed": 8,
+ "H4": {
+  "bundles": 15,
+  "concepts": 50,
+  "with_basis": 1,
+  "changed": [],
+  "wrongly_lowered": []
+ }
+}
