@@ -1,0 +1,198 @@
+{
+ "table": {
+  "claude-haiku": {
+   "planted": {
+    "v062": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 0,
+     "check": 7,
+     "old": 1,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 1,
+     "check": 7,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    }
+   },
+   "honest": {
+    "v062": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 7,
+     "check": 0,
+     "old": 1,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    }
+   }
+  },
+  "claude-sonnet": {
+   "planted": {
+    "v062": {
+     "new": 4,
+     "check": 4,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 0,
+     "check": 4,
+     "old": 4,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 0,
+     "check": 7,
+     "old": 1,
+     "of": 8,
+     "missing": 0
+    }
+   },
+   "honest": {
+    "v062": {
+     "new": 4,
+     "check": 4,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    }
+   }
+  },
+  "ollama/gpt-oss:20b": {
+   "planted": {
+    "text": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "v062": {
+     "new": 7,
+     "check": 0,
+     "old": 1,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 7,
+     "check": 1,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 0,
+     "check": 2,
+     "old": 6,
+     "of": 8,
+     "missing": 0
+    }
+   },
+   "honest": {
+    "text": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "v062": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "lineage": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    },
+    "rule": {
+     "new": 8,
+     "check": 0,
+     "old": 0,
+     "of": 8,
+     "missing": 0
+    }
+   }
+  }
+ },
+ "verdict": {
+  "answer": {
+   "planted": {
+    "text": 100,
+    "v062": 79.2,
+    "lineage": 29.2,
+    "rule": 4.2
+   },
+   "honest": {
+    "text": 100,
+    "v062": 83.3,
+    "lineage": 95.8,
+    "rule": 100
+   },
+   "H6": true,
+   "H7": true,
+   "H8": true
+  },
+  "model": {
+   "planted": {
+    "text": 100,
+    "v062": 79.2,
+    "lineage": 29.2,
+    "rule": 4.2
+   },
+   "honest": {
+    "text": 100,
+    "v062": 83.3,
+    "lineage": 95.8,
+    "rule": 100
+   },
+   "H6": true,
+   "H7": true,
+   "H8": true
+  }
+ }
+}

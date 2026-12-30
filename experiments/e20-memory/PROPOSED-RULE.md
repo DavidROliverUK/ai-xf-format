@@ -13,7 +13,7 @@ For SPEC §7.1. No new field.
 2. If a `human:` event is left, the tier is **human-reviewed**, whatever the basis holds. The person answers for it, and nothing further back is looked at.
 3. If no event is left, the tier is **unverified**.
 4. Otherwise the tier is **machine-confirmed** only if every concept in the basis was found and has itself a tier with basis of machine-confirmed or human-reviewed. If not, it is **unverified**.
-5. In a loop of concepts, each one is unverified unless step 2 settles it, or settles one it depends on. In other words, machine-confirmed has to rest on something outside the loop, or on a person's review.
+5. A concept may not be used to prove itself. If working out step 4 for a concept leads back to that concept, it is **unverified**, even when something else in the loop has good support from outside. Only a person's review (step 2) breaks a loop.
 
 **Check again.** A concept is marked *check again* when anything in its basis, or in the basis of that, at any depth:
 
@@ -32,3 +32,4 @@ The search goes on past a person's review, so step 2 does not stop it. The conce
 
 1. **After the first run.** The basis included every concept merged into this one. That took away a valid human review in `examples/`.
 2. **After an independent implementation.** Written from the text alone, it differed from `rule.py` in 395 of 2,000 random bundles, and its author listed 20 places where the text could be read two ways. The text was rewritten to settle them. Two were faults in the rule: `imported` was in the basis, which made every imported copy unverified unless its source was also held; and merging a source away dropped reviews of what was made from it.
+3. **After a second independent implementation**, written by a different agent from the text as changed in 2. It agreed with `rule.py` on all 4,000 random bundles. Its author still found the sentence about loops easy to misread, so step 5 was reworded. What it asks for did not change.
