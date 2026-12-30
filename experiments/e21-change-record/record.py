@@ -35,10 +35,11 @@ def check(records, now):
 def trace(records, cause):
     touched, clean, caused = {}, {}, []                 # concept -> is its latest version touched; concept -> hashes of its untouched versions
     for r in records:
+        clean.setdefault(r["id"], {r["before"]})             # what it said, or that it did not exist, before its first record
         i = r["id"]; hit = cause in r["why"] or any(touched.get(w) for w in r["why"])
         if hit: caused.append(r)
-        touched[i] = (hit or touched.get(i, False)) and r["after"] not in clean.get(i, ())
-        if not touched[i]: clean.setdefault(i, set()).add(r["after"])
+        touched[i] = (hit or touched.get(i, False)) and r["after"] not in clean[i]
+        if not touched[i]: clean[i].add(r["after"])
     return caused, sorted(i for i, t in touched.items() if t)
 
 if __name__ == "__main__":

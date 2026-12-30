@@ -19,7 +19,7 @@ A log entry says what changed, in a sentence for people. An entry MAY end with a
 
 The **text hash** is the content hash (§5.7) of the concept without `generated` and `verified`, so that it changes when the concept says something else and not when somebody checks it.
 
-**One entry records one concept.** All seven keys are required in a record. An entry whose record cannot be read, or lacks a key, is an ordinary entry with no record.
+**One entry records one concept.** An entry is a list item, on one line, and nothing follows the code span. All seven keys are required, and others are ignored. An entry with a key missing, a value of the wrong kind, a `how` outside the five words, or an `at` that is not a valid date-time with an offset is an ordinary entry with no record.
 
 **Order.** Records are read oldest first, by `at`. Two with the same `at` are ordered by place in the file, the lower one being older, because a log is newest first.
 
@@ -28,14 +28,18 @@ The **text hash** is the content hash (§5.7) of the concept without `generated`
 - `none`: it has no record.
 - `late`: the first record's `before` is not null, so its history starts part-way.
 - `gap`: some record's `before` differs from the `after` of the one before it.
-- `stale`: the last `after` is not the text hash of the concept as it is now.
+- `stale`: the last `after` is not the text hash of the concept as it is now, or is not null when the concept is gone.
 - `ok`: none of these. If several apply, report the first in this list.
 
 **Tracing a cause.** Given a cause S, go through all the records in order.
 
 - A record is **caused by** S if its `why` names S, or names a concept whose version at that moment (its latest earlier record) is touched.
-- A version is **touched** if its record is caused by S, or if the version of the same concept before it was touched. It is not touched if its `after` equals the `after` of an earlier version of the same concept that was not touched, because the concept has been put back.
+- A version is **touched** if its record is caused by S, or if the version of the same concept before it was touched. It is not touched, whatever its cause, if the concept has been put back: its `after` equals that of an earlier version that was not touched, or the `before` of the concept's first record. (So a concept that a touched record created, and a later one deleted, is not touched.)
 
 The answer is the list of records caused by S, and the list of concepts whose latest version is touched. The second list errs on the side of care: a correction in new words stays on it until a person rules it out.
 
 **For writers.** The program that saves the concept SHOULD write the record, because it knows all seven values. A model SHOULD NOT be asked for them.
+
+## Changes since the pre-registered text, 2026-12-30
+
+After the blind build, and before any run. That build and `record.py` agreed on all 4,000 random logs, but its author listed ten questions. Settled here: what an entry is, which values make a record unreadable, and that putting a concept back clears it whatever the cause of the last change. One was a gap in the rule: a concept whose history starts part-way could never be put back to what it said before the first record.
