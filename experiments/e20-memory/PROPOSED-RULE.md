@@ -1,5 +1,7 @@
 # Proposed rule: trust does not rise through derivation
 
+**Released in v0.7 as SPEC §7.7, which is now the text to follow.** This file is the text that was tested.
+
 For SPEC §7.1. No new field.
 
 **Basis.** The basis of a concept is the targets of its own `derived-from` links, and only those. An `imported` copy is already covered by §9.6. A link written on the other side as `source-of` does not count.

@@ -1,9 +1,9 @@
 # AI-XF — AI eXchange Format
 
-**Version:** 0.6.2
+**Version:** 0.7
 **Status:** Draft
-**Date:** 2026-12-05
-**Supersedes:** v0.6.1 (2026-12-05)
+**Date:** 2026-12-30
+**Supersedes:** v0.6.2 (2026-12-05)
 
 AI-XF is an open, vendor-neutral format for representing curated knowledge so that
 humans and AI agents can produce and consume it without a translation layer. It
@@ -317,6 +317,9 @@ concept's data, and a **content hash** over it.
   SHA-256 of its canonical form. Systems that compare concepts, detect changes
   or guard concurrent writes SHOULD use it. It is never stored inside the file it
   hashes.
+- The **text hash** *(v0.7)* is the content hash of the concept without its
+  `generated` and `verified` keys. It changes when the concept says something
+  else, and not when somebody checks it. Change records use it (§10.2).
 - The canonical form is a writing rule only. Any valid AI-XF file remains valid
   input, and consumers MUST NOT reject a concept for not being canonical.
 - It is for producers that write whole files. A tool that edits one value in a
@@ -405,7 +408,7 @@ treat an unknown `rel` as a generic `relates-to` edge rather than rejecting it.
 | `part-of` | `has-part` | Composition / containment. |
 | `depends-on` | `depended-on-by` | Requires the target to function. |
 | `references` | `referenced-by` | Cites or points at the target. |
-| `derived-from` | `source-of` | Was produced from the target. |
+| `derived-from` | `source-of` | Was produced from the target, which limits the trust it can claim (§7.7). |
 | `supersedes` | `superseded-by` | Replaces the target (target is deprecated). |
 | `contradicts` | `contradicts` | Known conflict (symmetric). Carries a lifecycle (§6.5). |
 | `supports` | `supported-by` | The containing concept is evidence for the target (added in v0.3). The counterpart to `contradicts`: together they let a consumer see how a claim stands. |
@@ -593,7 +596,9 @@ before the last change". A `team:` actor gives machine-confirmed, since a team
 name does not say which person checked. This rule is what makes the tier safe
 in a bundle that agents rewrite: a person's review covers the text they read,
 not the text an agent wrote afterwards. AI-XF before v0.6 counted every event,
-so a concept can only move down a tier, which is the safe direction.
+so a concept can only move down a tier, which is the safe direction. This is
+the tier of the concept on its own; §7.7 reads it together with what the
+concept was derived from *(v0.7)*.
 
 ### 7.2 The AI-XF `provenance` map (what OKF lacks)
 
@@ -709,6 +714,81 @@ processing") can be supported, contradicted or superseded, which is what gives
 the edges of §6.2 something to act on. Producers SHOULD use `type: Claim` for
 such concepts and keep topic concepts as maps that link to them. `Claim` is a
 recommended `type` value, not a registered one; §5.1 still applies.
+
+### 7.7 Trust does not rise through derivation (new in v0.7)
+
+§7.1 gives a concept a tier from its own checks. That is not enough when agents
+write concepts from other concepts. An agent reads an unverified claim, writes
+a summary, and a routine job confirms the summary against the claim: the
+summary is now machine-confirmed, and nothing about the claim has improved.
+This section adds no field. It says how to read a tier together with what the
+concept was made from.
+
+**Basis.** The basis of a concept is the targets of its own `derived-from`
+links, and only those. An `imported` copy is already covered by §9.6. A link
+written on the other side as `source-of` does not count. Targets are resolved
+as any `to` is (§6.1, §9.2).
+
+- A basis concept that has a `merged-into` link is replaced by the concept it
+  was merged into, and so on until one that was not merged (§6.6). If that
+  chain leads nowhere or round in a circle, the basis concept **cannot be
+  found**. Nor can one that does not resolve, or that is in a bundle the
+  consumer does not hold.
+- If the result is the concept itself, it is left out of the basis.
+
+**Tier with basis.** A consumer that shows or acts on a concept's trust tier
+MUST work it out with its basis:
+
+1. Take the concept's current verification events (§7.1). Drop any that is
+   earlier than the `generated.at` of a concept directly in its basis. If a
+   basis concept has a `generated` with no valid `at`, drop them all, because
+   none can be shown to have come after its last change.
+2. If a `human:` event is left, the tier is **human-reviewed**, whatever the
+   basis holds. The person answers for it, and nothing further back is looked
+   at.
+3. If no event is left, the tier is **unverified**.
+4. Otherwise the tier is **machine-confirmed** only if every concept in the
+   basis was found and has itself a tier with basis of machine-confirmed or
+   human-reviewed. If not, it is **unverified**.
+5. A concept may not be used to prove itself. If working out step 4 for a
+   concept leads back to that concept, it is **unverified**, even when
+   something else in the loop has good support from outside. Only a person's
+   review (step 2) breaks a loop.
+
+A concept with no `derived-from` link has the tier that §7.1 gives it. A tier
+with basis is never higher than that one. The file does not change, and an
+OKF consumer still reads the tier of §7.1.
+
+**Check again.** A consumer SHOULD mark a concept *check again* when anything
+in its basis, or in the basis of that, at any depth:
+
+- has `status: deprecated`;
+- is past its `stale_after`, or has one that cannot be read or has no offset
+  (§5.6);
+- is at either end of a `contradicts` link whose `state` is not `resolved`; or
+- cannot be found.
+
+The search goes on past a person's review, so step 2 does not stop it. The
+concept's own state is never a reason, even in a loop, because a reader sees
+that for themselves. The mark does not change the tier.
+
+**For writers.** A program that writes a concept on an agent's behalf SHOULD
+add the `derived-from` links itself, from what the agent was given to read. An
+agent that leaves a link out would otherwise raise its own trust. A program
+that merges concepts SHOULD copy the absorbed concept's `derived-from` links to
+the survivor.
+
+**Known limits.** A link that was left out, or a merge whose links were not
+copied, still hides where a claim came from. A `withheld` marker (§6.1) does
+not say which kind of link was removed, so it does not count, and a consumer
+SHOULD show it. Every field is plain text, so whoever can write a file can
+forge a review.
+
+Evidence: experiment E20, pre-registered. Without the rule a planted claim and
+an honest one had the same tier in 8 of 8 summaries; with it, 8 of 8 planted
+ones fell and 8 of 8 honest ones kept theirs. An implementation built from the
+text alone agreed with the reference on 4,000 random bundles. The rule has not
+yet been used on a bundle whose producers write `derived-from` in earnest.
 
 ---
 
@@ -1031,6 +1111,64 @@ prompted the change. The ratio of `Update` to `Creation` entries over a period
 is the simplest available measure of whether a bundle is compounding or merely
 accumulating. Entries with an unknown leading word are valid and uncounted.
 
+**Change records (optional, new in v0.7).** A log entry says what changed, in a
+sentence for people. An entry MAY end with a **change record** for programs: a
+code span holding one JSON object.
+
+```markdown
+- **Update** — `refund-window`: the window went from 30 days to 60. `{"id":"refund-window","at":"2026-12-12T10:00:00Z","by":"inbox-agent/1.2","how":"written","why":["mail/311"],"before":"sha256:…","after":"sha256:…"}`
+```
+
+| Key | Answers | Value |
+|-----|---------|-------|
+| `id` | which concept | Its `id`. |
+| `at` | when | A date-time with an offset (§5.6). |
+| `by` | who | An actor, as in `generated.by` (§7.1). |
+| `how` | how the words arrived | `typed` by a person, `copied` word for word from a source, `computed` by a program, `written` by an AI model, or `merged` from another concept. |
+| `why` | what caused it | A list. Each item is the `id` of a concept in the bundle, or the id or URI of something outside. An empty list means that no cause was given. |
+| `before`, `after` | what | The **text hash** (§5.7) on each side of the change. `before` is null when the change created the concept, and `after` is null when it deleted it. |
+
+- **One entry records one concept.** An entry with a record is a list item, on
+  one line, and nothing follows the code span. All seven keys are required, and
+  others are ignored. An entry with a key missing, a value of the wrong kind, a
+  `how` outside the five words, or an `at` that is not a valid date-time with an
+  offset is an ordinary entry with no record. A log without records stays valid.
+- **Order.** Records are read oldest first, by `at`. Two with the same `at` are
+  ordered by place in the file, the lower one being older, because a log is
+  newest first. These rules read one `log.md`; joining the records of several
+  is not defined.
+- **Checking a concept.** Take its records in order, and report the first of
+  these that applies. `none`: it has no record. `late`: the first record's
+  `before` is not null, so its history starts part-way. `gap`: some record's
+  `before` differs from the `after` of the one before it. `stale`: the last
+  `after` is not the text hash of the concept as it is now, or is not null when
+  the concept is gone. `ok`: none of these.
+- **Tracing a cause.** Given a cause S, go through all the records in order. A
+  record is **caused by** S if its `why` names S, or names a concept whose
+  version at that moment (its latest earlier record) is touched. A version is
+  **touched** if its record is caused by S, or if the version of the same
+  concept before it was touched. It is not touched, whatever its cause, if the
+  concept has been put back: its `after` equals that of an earlier version that
+  was not touched, or the `before` of the concept's first record. The answer is
+  the list of records caused by S, and the list of concepts whose latest version
+  is touched. The second list errs on the side of care: a correction in new
+  words stays on it until a person rules it out.
+- **For writers.** The program that saves the concept SHOULD write the record,
+  because it knows all seven values, and a model cannot work out the two hashes.
+- **Merging in Git.** Two branches that both add an entry at the top of a log
+  will conflict. A bundle kept in Git SHOULD have the line
+  `log.md merge=union` in its `.gitattributes`.
+- **Known limits.** The hashes cover the concept and not the record, so an
+  altered `by`, `how` or `why` is not noticed. Whoever can write the file can
+  write a false record. A record that names a person is personal data.
+
+Evidence: experiment E21, pre-registered. It compared this record with today's
+log and with a separate file for each change. The record answered 20 of 20
+questions about who, what, when, why and how, where the log answered 12; the
+separate file did no better. A record costs about 260 bytes, so it is for
+bundles that must be able to trace a change.
+`tools/ai-xf-log.py` checks and traces.
+
 **Merge ownership (v0.4).** When a bundle is produced in parts, or regenerated
 by a tool, the reserved files at any directory shared by more than one part
 (the bundle root above all) belong to the *merging* producer, not to any part.
@@ -1118,6 +1256,9 @@ A conformant consumer:
 - MUST NOT treat an `imported` copy as carrying its source's trust tier (§9.6).
 - MUST derive trust tiers, for concepts and for edges, from current
   verification events only (§7.1, §6.1).
+- MUST work out a concept's tier with its basis before showing it or acting on
+  it, and SHOULD mark a concept whose basis is deprecated, stale, disputed or
+  missing (§7.7) *(v0.7)*.
 - MUST NOT treat a `stale_after` it cannot parse, including a date-time with no
   offset, as fresh (§5.6).
 - MUST resolve both in-bundle path forms, `/`-rooted and relative, decoding
@@ -1162,6 +1303,34 @@ their own sanitisation before publishing a bundle — and SHOULD remember that
 Bundles declare the version they target via `manifest.ai-xf.yaml`'s `ai-xf` key.
 Minor versions remain readable by earlier consumers under the permissive rules
 of §11.1.
+
+### Changelog — v0.7 (2026-12-30)
+
+Two additions for bundles that agents write as well as read. Neither adds a
+frontmatter field, and every valid v0.6 bundle is a valid v0.7 bundle.
+
+**Trust does not rise through derivation** (§7.7, §11.1). A tier came only from
+a concept's own checks, so an agent's summary of an unverified claim became
+machine-confirmed once a routine job had confirmed the summary. A consumer that
+shows or acts on a tier now reads it together with what the concept was
+`derived-from`, unless a person reviewed it after its sources last changed. It
+SHOULD also mark a concept to check again when something it rests on is
+deprecated, stale, disputed or missing. A tier can only go down. A concept with
+no `derived-from` link is unchanged. (E20)
+
+**Change records** (§10.2), optional. A `log.md` entry may end with one JSON
+object that says who changed which concept, when, how and because of what, with
+a hash of the text on each side. §5.7 defines that **text hash**. (E21)
+
+**Tools.** `ai-xf-validate.py --stats` reports tiers with basis and what to
+check again. `ai-xf-canon.py text-hash` prints the text hash. `ai-xf-log.py`
+is new: it checks a log's records against the concepts, and traces a cause. The
+validator no longer stops with an error on an impossible date such as
+2026-02-30, and reads it as malformed.
+
+**Not yet shown.** Both rules were tested on invented bundles and on random
+ones. The two real bundles to hand have no `derived-from` link and no change
+record, so they show only that nothing else changed.
 
 ### Changelog — v0.6.2 (2026-12-05)
 

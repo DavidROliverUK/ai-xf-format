@@ -107,6 +107,12 @@ source, the move chosen per concept, and why. Never mix curation with file
 reorganisation in one commit. If this rule is skipped, none of the numbers below
 can be computed.
 
+If agents write to the bundle, have the program that saves each concept do two
+more things. Link the concept to everything the agent was given to read, with
+`derived-from`, so that a summary is never trusted more than its sources
+(SPEC §7.7). And end the log entry with a change record (SPEC §10.2), so that a
+bad source can be traced to everything it changed.
+
 Also log what you could **not** answer. When a question finds nothing in the
 bundle, add a `Gap` entry. That list is next week's reading list.
 

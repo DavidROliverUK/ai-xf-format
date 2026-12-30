@@ -750,5 +750,103 @@ class OkfV03Alignment(unittest.TestCase):
                              normalize_bundle_field(self.run_v(use_pyyaml=True, level=lv)[1]))
 
 
+class TrustWithBasis(unittest.TestCase):
+    """v0.7 (§7.7): a tier is read together with what the concept was derived from. E20's own
+    tests cover the rule on plain ids; these cover real files: paths, other bundles, dates."""
+
+    @staticmethod
+    def note(cid, day, by=None, frm=(), extra=""):
+        ver = f'verified:\n  - by: "{by}"\n    at: "2026-01-{day:02}T12:00:00Z"\n' if by else ""
+        links = "links:\n" + "".join(f"  - rel: derived-from\n    to: {t}\n" for t in frm) if frm else ""
+        return (f'---\ntype: Claim\nid: {cid}\ngenerated:\n  by: a/1\n  at: "2026-01-{day:02}T00:00:00Z"\n'
+                + ver + extra + links + "---\n\n" + " ".join(f"[x]({t})" for t in frm) + "\n")
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp, n, bot = Path(tempfile.mkdtemp(prefix="ai-xf-basis-")), cls.note, "process:check"
+        write_tree(cls.tmp, {
+            "m/manifest.ai-xf.yaml": 'ai-xf: "0.7"\nname: m\nnamespace: m\n',
+            "m/claim.md": n("claim", 1), "m/sound.md": n("sound", 1, bot),
+            "m/sub/by-path.md": n("by-path", 2, bot, ["../claim.md"]),
+            "m/sub/deep.md": n("deep", 3, bot, ["by-path"]),
+            "m/kept.md": n("kept", 2, bot, ["sound"]),
+            "m/reviewed.md": n("reviewed", 2, "human:ann", ["claim"]),
+            "m/reviewed-early.md": n("reviewed-early", 2, "human:ann", ["later"]), "m/later.md": n("later", 9, bot),
+            "m/far.md": n("far", 2, bot, ["o/theirs"]), "m/far-bad.md": n("far-bad", 2, bot, ["o/unchecked"]),
+            "m/on-bad-date.md": n("on-bad-date", 2, bot, ["bad-date"]),
+            "m/bad-date.md": n("bad-date", 1, bot, extra='stale_after: "2026-02-30T00:00:00Z"\n'),
+            "o/manifest.ai-xf.yaml": 'ai-xf: "0.7"\nname: o\nnamespace: o\n',
+            "o/theirs.md": n("theirs", 1, bot, ["root"]), "o/root.md": n("root", 1, bot),
+            "o/unchecked.md": n("unchecked", 1),
+            "federation.ai-xf.yaml": ('ai-xf: "0.7"\nfederation: f\nbundles:\n  - namespace: m\n    source: path\n    path: ./m\n'
+                                      "  - namespace: o\n    source: path\n    path: ./o\n")})
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_m(self, *more, use_pyyaml=False):
+        return run_validator(["m", "--stats", "--json", "--today", "2026-01-20", *more], use_pyyaml=use_pyyaml, cwd=self.tmp)[1]
+
+    FED = ("--federation", "federation.ai-xf.yaml")
+
+    def test_alone_an_unheld_bundle_cannot_be_found(self):
+        b = self.run_m()["stats"]["basis"]
+        self.assertEqual(b["lowered"], ["by-path", "deep", "far", "far-bad", "reviewed-early"])
+        self.assertEqual(b["check_again"], {"far": ["a source cannot be found"], "far-bad": ["a source cannot be found"],
+                                            "on-bad-date": ["bad-date: stale"]})
+
+    def test_held_bundles_are_followed(self):
+        b = self.run_m(*self.FED)["stats"]["basis"]
+        self.assertEqual(b["lowered"], ["by-path", "deep", "far-bad", "reviewed-early"])
+        self.assertEqual(list(b["check_again"]), ["on-bad-date"])
+
+    def test_own_tiers_and_findings_do_not_change(self):
+        d = self.run_m(*self.FED)
+        self.assertEqual(d["stats"]["trust_tiers"], {"machine-confirmed": 9, "unverified": 1, "human-reviewed": 2})
+        self.assertFalse([f for f in d["findings"] if "§7.7" in f["message"]])
+
+    def test_parsers_agree(self):
+        if not HAS_UV:
+            self.skipTest("uv not available")
+        for more in ((), self.FED):
+            self.assertEqual(self.run_m(*more), self.run_m(*more, use_pyyaml=True))
+
+
+@unittest.skipUnless(HAS_UV, "uv not available")
+class ChangeRecords(unittest.TestCase):
+    """v0.7 (§10.2): tools/ai-xf-log.py on files. E21 covers the rules on 4,000 random logs."""
+
+    def tool(self, name, *args):
+        p = subprocess.run(["uv", "run", "-q", "--with", "pyyaml", "python3", str(REPO_ROOT / "tools" / name), *map(str, args)],
+                           capture_output=True, text=True)
+        return p.returncode, p.stdout
+
+    def test_check_and_trace(self):
+        import tempfile
+        root = Path(tempfile.mkdtemp(prefix="ai-xf-log-"))
+        self.addCleanup(shutil.rmtree, root, True)
+        text = lambda days, by="a/1": f'---\ntype: Claim\nid: refund\ngenerated:\n  by: {by}\n---\n\nWithin {days} days.\n'
+        hashes = []
+        for days in (30, 60):
+            write_tree(root, {"refund.md": text(days)})
+            hashes.append(self.tool("ai-xf-canon.py", "text-hash", root / "refund.md")[1].split()[0])
+        entry = lambda day, why, before, after: "- **Update** — `refund`: changed. `" + json.dumps(
+            dict(id="refund", at=f"2026-12-{day}T10:00:00Z", by="a/1", how="written", why=why, before=before, after=after)) + "`\n"
+        first, second = entry(10, [], None, hashes[0]), entry(12, ["mail/311"], *hashes)
+        write_tree(root, {"log.md": "# Log\n\n## 2026-12-12\n\n" + second + first})
+        word = lambda: (lambda rc, out: (rc, json.loads(out)["concepts"]["refund"]))(*self.tool("ai-xf-log.py", "check", root, "--json"))
+        self.assertEqual(word(), (0, "ok"))
+        traced = json.loads(self.tool("ai-xf-log.py", "trace", root, "mail/311", "--json")[1])
+        self.assertEqual(([r["at"] for r in traced["caused"]], traced["touched"]), (["2026-12-12T10:00:00Z"], ["refund"]))
+        write_tree(root, {"refund.md": text(60, by="human:ann")})          # who made it is not what it says
+        self.assertEqual(word(), (0, "ok"))
+        write_tree(root, {"refund.md": text(90)})
+        self.assertEqual(word(), (1, "stale"))
+        write_tree(root, {"log.md": "# Log\n\n## 2026-12-12\n\n" + second.replace("2026-12-12T", "2026-02-30T") + first})
+        self.assertEqual(json.loads(self.tool("ai-xf-log.py", "check", root, "--json")[1])["unreadable_lines"], [5])
+
+
 if __name__ == "__main__":
     unittest.main()

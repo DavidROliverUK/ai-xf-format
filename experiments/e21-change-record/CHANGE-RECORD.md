@@ -1,5 +1,7 @@
 # Proposed text: a change record in `log.md`
 
+**Released in v0.7 as SPEC §10.2, which is now the text to follow.** This file is the text that was tested.
+
 For SPEC §10.2. Optional. A log without it stays valid.
 
 A log entry says what changed, in a sentence for people. An entry MAY end with a **change record** for programs: a code span holding one JSON object.

@@ -354,3 +354,12 @@ Followed the new claim, out of all answers:
 **Independent implementations.** Two blind builds by separate agents, both Claude. The first agreed on 4,000 of 4,000 random logs before any run. Its questions led to a clearer text and one repaired gap, and the second agreed on 4,000 of 4,000 with that text.
 
 **Limits.** H1 is mostly true by construction. One invented bundle, 40 changes, two small models asked once each, and eight cases or fewer behind each share. The merge was tested with Git on the command line and not with a hosting service's merge button. No Claude models, because the gateway returned nothing for them.
+
+## v0.7: the two rules released
+
+**2026-12-30.** The author reviewed E20 and E21 and released both rules: §7.7, §10.2 and the text hash in §5.7. E20's and E21's own decision lines asked for review and for use on real bundles first. The review was the author's own, and the second part has not happened.
+
+- **The released tools against the tested code** (`v0.7-release/agree.py`, new random cases). Trust with basis: 0 differences in 4,000 bundles from E20's code and from its blind build. Change records: 0 in 4,000 logs from E21's code and from its blind build. Text hash: the same as E21's for all 40 versions.
+- **Added in the port.** E20's code followed plain ids and aliases. The validator also follows paths and links into other held bundles, by the order of §9.2. A bundle that is not held cannot be found, so what was derived from it is unverified. This part has unit tests only, and no blind build.
+- **Real bundles.** `psychology-kb` (102 concepts) and `ai-concepts-kb` (63): validator findings are the same as under v0.6.2. Neither has a `derived-from` link or a change record, so neither tests the new rules.
+- **A crash fixed.** An impossible date such as 2026-02-30 stopped the validator with an error. It is now read as malformed.

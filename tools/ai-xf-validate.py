@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI-XF v0.6.2 reference validator. Compatibility target: OKF v0.3.
+"""AI-XF v0.7 reference validator. Compatibility target: OKF v0.3.
 
 Validates an AI-XF bundle against the conformance ladder defined in ../SPEC.md:
 
@@ -25,7 +25,8 @@ Usage:
     python3 ai-xf-validate.py <bundle-dir> [--level N] [--json] [--stats]
                             [--federation <federation.ai-xf.yaml>]
 
-`--stats` reports curation health (SPEC §6.5, §7.2, §10.2): trust tiers,
+`--stats` reports curation health (SPEC §6.5, §7.2, §7.7, §10.2): trust tiers,
+the same tiers read with each concept's basis (what it was `derived-from`),
 staleness, open and resolved contradictions, per-claim citation coverage, the
 spread of asserted confidence, the Update:Creation ratio from log.md, and
 freshness (E8): concept files no index.md lists, and live edges into retired
@@ -104,7 +105,7 @@ ROOT_INDEX_KEYS = ("okf_version", "title", "description", "license")
 # not resolve from its file's directory MAY resolve from the bundle root.
 OKF_TARGET = (0, 3)
 # The AI-XF spec version this validator checks against (SPEC.md header). `--version` prints it.
-AI_XF_VERSION = "0.6.2"
+AI_XF_VERSION = "0.7"
 LINK_STATES = {"open", "resolved"}
 OUTCOMES = {"superseded", "reconciled", "both-stand"}
 # AI-XF v0.2 actor spellings that deviate from OKF's convention (SPEC §7.3).
@@ -492,6 +493,8 @@ def timestamp_form(v) -> str:
     """OKF v0.3 §5 allows exactly two forms. Returns "datetime" (with an offset),
     "date" (date only), "no-offset" (a datetime with no offset: invalid in OKF
     v0.3, read as UTC by AI-XF for older bundles, SPEC §5.6) or "malformed"."""
+    if to_instant(v) is None:
+        return "malformed"
     if has_offset(v):
         return "datetime"
     if is_date_only(v):
@@ -530,7 +533,10 @@ def to_date(v):
     if v is None:
         return None
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(v))
-    return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    try:
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    except ValueError:            # the right shape, and not a day in any calendar: 2026-02-30
+        return None
 
 
 def current_events(verified, changed_at, undated: bool = False) -> list[dict]:
@@ -597,11 +603,107 @@ def edge_trust_tier(link: dict) -> str:
     return tier_of(current_events(link.get("verified"), to_instant(at), undated))
 
 
+def basis_report(notes: dict, resolve, now) -> dict:
+    """Trust with basis (SPEC §7.7, v0.7; E20). `notes`: key -> frontmatter;
+    `resolve(key, to)`: the key a link in concept `key` leads to, or None. Returns
+    key -> {"basis": [key or None], "tier": str, "again": [(key or None, reason)]}."""
+    def targets(k, rel):
+        return [resolve(k, str(ln["to"])) for ln in as_list(notes[k].get("links"))
+                if isinstance(ln, dict) and ln.get("rel") == rel and ln.get("to")]
+
+    def survivor(k):
+        """Follow merges (§6.6). None when the chain leads nowhere or round in a circle."""
+        seen = set()
+        while k in notes and k not in seen:
+            seen.add(k)
+            onward = targets(k, "merged-into")
+            if not onward:
+                return k
+            k = onward[0]
+        return None
+
+    basis = {k: [b for t in targets(k, "derived-from") if (b := survivor(t)) != k] for k in notes}
+    disputed = set()
+    for k, fm in notes.items():
+        for ln in as_list(fm.get("links")):
+            if isinstance(ln, dict) and ln.get("rel") == "contradicts" and ln.get("state") != "resolved":
+                disputed |= {k, resolve(k, str(ln.get("to") or ""))}
+
+    def own(k):
+        """Steps 1 to 3: the concept's own events, beside the dates of its direct basis."""
+        near = [notes[b] for b in basis[k] if b is not None]
+        if any(undated_generated(f) for f in (notes[k], *near)):
+            return "unverified"
+        dates = [to_instant(f["generated"].get("at")) for f in (notes[k], *near) if isinstance(f.get("generated"), dict)]
+        return tier_of(current_events(notes[k].get("verified"), max(dates, default=None)))
+
+    # Steps 4 and 5: machine-confirmed is earned from the ground up, so a loop never earns it.
+    tier = {k: own(k) for k in notes}
+    waiting = {k for k, t in tier.items() if t == "machine-confirmed"}
+    while ready := {k for k in waiting if all(b is not None and b not in waiting and tier[b] != "unverified"
+                                              for b in basis[k])}:
+        waiting -= ready
+    for k in waiting:
+        tier[k] = "unverified"
+
+    def again(k):
+        out, todo, seen = [], list(basis[k]), {k}
+        while todo:
+            b = todo.pop(0)
+            if b in seen:
+                continue
+            seen.add(b)
+            if b is None:
+                out.append((None, "cannot be found"))
+                continue
+            fm, stale = notes[b], notes[b].get("stale_after")
+            if str(fm.get("status")) == "deprecated":
+                out.append((b, "deprecated"))
+            if stale not in (None, "") and (timestamp_form(stale) in ("no-offset", "malformed") or now >= to_instant(stale)):
+                out.append((b, "stale"))
+            if b in disputed:
+                out.append((b, "disputed"))
+            todo += basis[b]
+        return out
+
+    return {k: {"basis": basis[k], "tier": tier[k], "again": again(k)} for k in notes}
+
+
+def bundle_basis(bundle: Path, now, federation: dict | None = None) -> dict:
+    """`basis_report` for one bundle's concepts, by id (or path). With a federation, links into
+    the other held bundles are followed there; a bundle that is not held cannot be found."""
+    own_ns = bundle_namespace(bundle)
+    roots = {ns: root for ns, root in (federation or {}).get("roots", {}).items() if ns != own_ns}
+    roots[own_ns] = bundle
+    notes, where, paths = {}, {}, {ns: {} for ns in roots}
+    for ns, root in roots.items():
+        for p in sorted(bundle_rglob(root, "*.md")):
+            fm = parse_concept(p)[0] if p.name not in RESERVED_MD else None
+            if is_concept(fm):
+                cid = str(fm.get("id") or p.relative_to(root))
+                notes[ns, cid], where[ns, cid], paths[ns][p.resolve()] = fm, p, cid
+    ids = {ns: {cid for n, cid in notes if n == ns} for ns in roots}
+    aliases = {ns: scan_bundle_aliases(root) for ns, root in roots.items()}
+
+    def resolve(key, to):
+        ns = key[0]
+        t = resolve_ref(to, ns, where[key], roots[ns], ids[ns], paths[ns], aliases[ns], federation)
+        if t["target"] is None:
+            return None
+        hit = tuple(t["target"].split("/", 1)) if ns or not t["step"].startswith("own-") else (ns, t["target"])
+        return hit if hit in notes else None
+
+    label = lambda k: None if k is None else k[1] if k[0] == own_ns else f"{k[0]}/{k[1]}"
+    return {k[1]: {"basis": [label(b) for b in v["basis"]], "tier": v["tier"],
+                   "again": [(label(b), why) for b, why in v["again"]]}
+            for k, v in basis_report(notes, resolve, now).items() if k[0] == own_ns}
+
+
 FOOTNOTE_REF_RE = re.compile(r"\[\^([^\]]+)\](?!:)")
 LOG_ENTRY_RE = re.compile(r"^\s*[-*]\s+\*\*([A-Za-z]+)\*\*", re.MULTILINE)
 
 
-def collect_stats(bundle: Path, now) -> dict:
+def collect_stats(bundle: Path, now, federation: dict | None = None) -> dict:
     """Curation-health numbers. Informational: never affects conformance.
     `now` is the instant `stale_after` is compared with (a date means 00:00 UTC)."""
     now = to_instant(now)
@@ -620,6 +722,10 @@ def collect_stats(bundle: Path, now) -> dict:
     n = len(concepts)
     status = Counter(str(fm.get("status") or "stable") for fm, _ in concepts.values())
     tiers = Counter(trust_tier(fm) for fm, _ in concepts.values())
+    based = bundle_basis(bundle, now, federation)
+    lowered = sorted(c for c, (fm, _) in concepts.items() if based[c]["tier"] != trust_tier(fm))
+    check_again = {c: [f"{b}: {why}" if b else f"a source {why}" for b, why in based[c]["again"]]
+                   for c in concepts if based[c]["again"]}
     conf = Counter()
     past_stale = no_stale = with_sources = cited = malformed_stale = 0
     withheld_total = verified_edges = withheld_links = 0
@@ -782,6 +888,14 @@ def collect_stats(bundle: Path, now) -> dict:
     if content_changed:
         flags.append(f"{len(content_changed)} concept(s) changed after they were last verified "
                      "(`generated.at` > `verified[].at`) — they count as unverified until checked again (OKF v0.3 §5.3)")
+    if lowered:
+        flags.append(f"{len(lowered)} concept(s) with less trust than their own checks suggest, because of what "
+                     f"they were derived from: {', '.join(lowered[:5])}" + (" …" if len(lowered) > 5 else "")
+                     + " (SPEC §7.7)")
+    if check_again:
+        flags.append(f"{len(check_again)} concept(s) to check again, because something they rest on is deprecated, "
+                     f"stale, disputed or missing: {', '.join(list(check_again)[:5])}"
+                     + (" …" if len(check_again) > 5 else "") + " (SPEC §7.7)")
     if malformed_stale:
         flags.append(f"{malformed_stale} concept(s) with a `stale_after` that is not a valid OKF v0.3 timestamp "
                      "— counted as stale, since a consumer must never treat it as fresh (OKF v0.3 §5.5)")
@@ -797,6 +911,9 @@ def collect_stats(bundle: Path, now) -> dict:
         "concepts": n,
         "status": dict(status),
         "trust_tiers": dict(tiers),
+        "basis": {"concepts_with_basis": sum(1 for c in concepts if based[c]["basis"]),
+                  "trust_tiers": dict(Counter(based[c]["tier"] for c in concepts)),
+                  "lowered": lowered, "check_again": check_again},
         "staleness": {"past_stale_after": past_stale, "no_stale_after": no_stale,
                       "malformed_stale_after": malformed_stale},
         "contradictions": {"open": cstate.get("open", 0),
@@ -830,6 +947,10 @@ def print_stats(s: dict):
     fmt = lambda d: ", ".join(f"{k} {v}" for k, v in d.items()) or "none"
     print(f"  status:            {fmt(s['status'])}")
     print(f"  trust tiers:       {fmt(s['trust_tiers'])}")
+    ba = s["basis"]
+    if ba["concepts_with_basis"]:
+        print(f"  tiers with basis:  {fmt(ba['trust_tiers'])}; {ba['concepts_with_basis']} derived, "
+              f"{len(ba['lowered'])} lowered, {len(ba['check_again'])} to check again")
     st = s["staleness"]
     print(f"  staleness:         {st['past_stale_after']} of {s['concepts']} past `stale_after` "
           f"({100 * st['past_stale_after'] // n}%), {st['no_stale_after']} with none set")
@@ -920,6 +1041,18 @@ def classify_to(to: str):
     if q is not None:
         return ("qualified", *q)
     return ("id",)
+
+
+def bundle_namespace(bundle: Path) -> str | None:
+    """The `namespace` in a bundle's own manifest, if it declares one."""
+    for name in (MANIFEST_NAME, *LEGACY_MANIFEST_NAMES):
+        if (bundle / name).exists():
+            try:
+                ns = (load_yaml((bundle / name).read_text(encoding="utf-8")) or {}).get("namespace")
+            except Exception:  # noqa: BLE001
+                return None
+            return str(ns) if ns else None
+    return None
 
 
 def is_bundle_root(d: Path) -> bool:
@@ -1824,7 +1957,7 @@ def main():
     stats = None
     if args.stats:
         now = to_instant(args.today) if args.today else datetime.now(timezone.utc)
-        stats = collect_stats(bundle, now)
+        stats = collect_stats(bundle, now, federation)
         if federation is not None:
             stats["federation"] = federation_stats(federation, bundle_reports, bundle)
 

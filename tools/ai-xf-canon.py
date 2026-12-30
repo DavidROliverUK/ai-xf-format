@@ -6,6 +6,7 @@ byte-identical). Unlike the validator this needs PyYAML, used only as a parser, 
 core resolvers and no timestamp type, so the data model is the one Appendix D.1 defines.
 
     uv run --with pyyaml python3 tools/ai-xf-canon.py hash  <file>...           # sha256: per file
+    uv run --with pyyaml python3 tools/ai-xf-canon.py text-hash <file>...       # without generated and verified (v0.7)
     uv run --with pyyaml python3 tools/ai-xf-canon.py check <bundle|file>...    # list non-canonical files
     uv run --with pyyaml python3 tools/ai-xf-canon.py write <bundle|file>...    # rewrite them in place
 
@@ -279,6 +280,14 @@ def content_hash(text: str) -> str:
     return "sha256:" + hashlib.sha256(canonical(text).encode("utf-8")).hexdigest()
 
 
+def text_hash(text: str) -> str:
+    """The content hash without `generated` and `verified` (SPEC §5.7, v0.7): it changes when the
+    concept says something else, and not when somebody checks it."""
+    fm, body = parse(text)
+    fm = {k: v for k, v in fm.items() if k not in ("generated", "verified")}
+    return "sha256:" + hashlib.sha256(serialise(fm, body).encode("utf-8")).hexdigest()
+
+
 RESERVED_MD = {"index.md", "log.md"}
 
 
@@ -294,7 +303,7 @@ def concept_files(args: list[str]) -> list[Path]:
 
 
 def main() -> None:
-    if len(sys.argv) < 3 or sys.argv[1] not in ("hash", "check", "write"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("hash", "text-hash", "check", "write"):
         print(__doc__, file=sys.stderr)
         sys.exit(2)
     cmd, files = sys.argv[1], concept_files(sys.argv[2:])
@@ -307,8 +316,8 @@ def main() -> None:
             errors += 1
             print(f"error  {f}: {e}", file=sys.stderr)
             continue
-        if cmd == "hash":
-            print(f"{content_hash(text)}  {f}")
+        if cmd in ("hash", "text-hash"):
+            print(f"{(content_hash if cmd == 'hash' else text_hash)(text)}  {f}")
         elif c != text:
             not_canonical += 1
             if cmd == "write":
@@ -316,7 +325,7 @@ def main() -> None:
                 print(f"wrote  {f}")
             else:
                 print(f"not canonical  {f}")
-    if cmd != "hash":
+    if cmd in ("check", "write"):
         verb = "rewritten" if cmd == "write" else "not canonical"
         print(f"{len(files)} concept file(s), {not_canonical} {verb}, {errors} unreadable")
     sys.exit(1 if errors or (cmd == "check" and not_canonical) else 0)
