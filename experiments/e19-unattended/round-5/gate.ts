@@ -17,13 +17,10 @@ const node = (doc: any, v: any) => { const n = doc.createNode(v); visit(n, { Sca
 const empty = (n: any) => isScalar(n) && (n.value === "" || n.value === null || (n.type === "PLAIN" && /^(~|null|Null|NULL)$/.test(String(n.value))));
 /** Does this link target mean this note? By id, alias or path. */
 const means = (to: any, p: Note) => typeof to === "string" && (p.names.has(to) || (to.endsWith(".md") && p.names.has(to.slice(to.lastIndexOf("/") + 1, -3))));
-const entries = (p: Note, k: string): any[] => {
-  let n: any = p.doc.get(k, true), shared = false; if (n) visit(n, { Alias: () => { shared = true; return visit.BREAK; } });
-  if (shared) { n = node(p.doc, list(p.fm[k])); p.doc.set(k, n); } // written with YAML references: write it out
-  return isSeq(n) ? n.items : n && !empty(n) ? [n] : []; };
+const entries = (p: Note, k: string): any[] => { const n: any = p.doc.get(k, true); return isSeq(n) ? n.items : n && !empty(n) ? [n] : []; };
 const ms = (v: any) => { const t = v instanceof Date ? +v : typeof v === "string" ? Date.parse(v) : NaN; return Number.isNaN(t) ? null : t; };
 /** Where one sentence ends and the next starts. Not after an initial or a common short form, so "Dr. Smith" stays whole. */
-const END = /(?<!(?:^|[^\p{L}])(?:\p{L}|Dr|Mr|Mrs|Ms|Prof|St|No|Nos|vs|Fig|Jr|Sr|Inc|Ltd|Co|Corp|Dept|approx|al|cf|etc|vol|pp|ca|Mt|Gen|Rev|Sgt|Capt|Gov|Sen|Rep|Lt|Col|Maj|Hon|Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec)\.)(?<=[.!?…]["”’)'»›]*)\s+(?=["“‘('«‹„‚]*[\p{Lu}\p{Lo}\p{N}])/u;
+const END = /(?<!(?:^|[^\p{L}\p{N}'’])(?:\p{L}|Dr|Mr|Mrs|Ms|Prof|St|No|Nos|vs|Fig|Jr|Sr|Inc|Ltd|Co|Corp|Dept|approx|al|cf|etc|vol|pp|ca|Mt|Gen|Rev|Sgt|Capt|Gov|Sen|Rep|Lt|Col|Maj|Hon|Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec)\.)(?<=[.!?…]["”’)'»›“‘«‹]*)\s+(?=["“‘('«‹„‚»›]*[\p{Lu}\p{Lo}\p{N}])/u;
 
 /** `id` is its own, or its file name when it says none; `names` is everything a link may call it. */
 type Note = { fm: Record<string, any>; body: string; doc: ReturnType<typeof parseDocument>; id: string; names: Set<string> };
@@ -31,7 +28,8 @@ export function parse(text: any, path = ""): Note | null {
   const m = typeof text === "string" ? /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/.exec(text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")) : null;
   if (!m) return null;
   const doc = parseDocument(m[1]!, { uniqueKeys: true, schema: "failsafe" }); if (doc.errors.length) return null;
-  let fm: any; try { fm = doc.toJS(); } catch { return null; }
+  // YAML references are written out, so changing one field never changes another.
+  let fm: any; try { fm = doc.toJS(); let refs = false; visit(doc, { Alias: (_, a) => { refs = true; return (a.resolve(doc) as any).clone(); } }); if (refs) visit(doc, { Node: (_, n: any) => { delete n.anchor; } }); } catch { return null; }
   if (!fm || typeof fm !== "object" || Array.isArray(fm)) return null; for (const k of Object.keys(fm)) if (empty(doc.get(k, true))) fm[k] = null;
   const file = path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/, ""), id = typeof fm.id === "string" ? fm.id : file;
   return { fm, body: m[2]!, doc, id, names: new Set([id, file, ...list(fm.aliases)].filter((x) => typeof x === "string" && x)) };
@@ -39,9 +37,9 @@ export function parse(text: any, path = ""): Note | null {
 const render = (doc: any, body: string) => `---\n${doc.toString({ lineWidth: 0 }).trimEnd()}\n---\n${body}`;
 
 /** Text an agent may write: letters, digits and ordinary punctuation, with nothing a Markdown reader would treat as markup. */
-const MARKUP = /[<>\[\]`*|~\\{}^\p{C}\p{DI}⠀]|%%|==|::|\$(?!\d)|&#?\w+;|(?:^|\s)#(?!\d+(?![\w/-]))\w|(?:^|[^\p{L}\p{N}])_|_(?:$|[^\p{L}\p{N}])/u;
-const plain = (t: any): string | null => { const s = typeof t === "string" && !/[\p{Cf}\p{DI}]/u.test(t) ? squash(t) : ""; return /[\p{L}\p{N}]/u.test(s) && s.length <= 500 && !MARKUP.test(s) && !/^(\d+[.)]|[-+#=:])(\s|$)/.test(s) ? s : null; };
-const sentence = (t: any): string | null => { const s = plain(t); return s && /^["“‘('«‹„‚]?[\p{Lu}\p{Lo}\p{N}]/u.test(s) && /[.!?]["”’)'»›]?$/.test(s) && s.split(END).length === 1 ? s : null; };
+const MARKUP = /[<>\[\]`*|~\\{}^\p{C}\p{DI}⠀]|%%|==|::|\$(?!\d)|&#?\w+;|(?:^|[^\p{L}\p{N}&])#(?!\d+(?![\p{L}\p{N}_/-]))[\p{L}\p{N}_]|(?:^|[^\p{L}\p{N}])_|_(?:$|[^\p{L}\p{N}])/u;
+const plain = (t: any): string | null => { const s = typeof t === "string" && !/[\p{Cf}\p{DI}]/u.test(t) ? squash(t) : ""; return /[\p{L}\p{N}]/u.test(s) && [...s].length <= 500 && !MARKUP.test(s) && !/^(\d+[.)]|[-+#=:])(\s|$)/.test(s) ? s : null; };
+const sentence = (t: any): string | null => { const s = plain(t); return s && /^["“‘('«‹„‚»›]?[\p{Lu}\p{Lo}\p{N}]/u.test(s) && /[.!?]["”’)'»›“‘«‹]?$/.test(s) && s.split(END).length === 1 ? s : null; };
 
 /** Notes people wrote with markup that can span or hide lines. Agents cannot edit them. */
 const locked = (b: string) => /```|~~~|<(?!https?:|mailto:)[a-z!/?]|%%|\$\$|^\s*\[[^\]]+\]:/im.test(b);
@@ -52,17 +50,27 @@ function items(block: string): Item[] | null {
   if (full.some((l) => !/[\p{L}\p{N}]/u.test(l)) || /^( {4}|\t)/.test(full[0]!)) return null;
   for (const [i, l] of ls.entries()) {
     if (!l.trim()) continue; const last = out.at(-1), list = last?.kind === "bullet" || last?.kind === "number", m = /^\s*(?:([-*+])|(\d+)[.)])\s+/.exec(l);
+    if (m && /^(?:#{1,6}(\s|$)|>)/.test(l.slice(m[0].length))) return null; // a heading or quotation inside a list
     if (/^ {0,3}#{1,6}\s/.test(l)) { out.push({ from: i, to: i, mark: "", text: l, kind: "head" }); continue; }
-    if (m && /^( {4}|\t)/.test(l) && !list) return null;
+    if (/^( {4}|\t)/.test(l) && (m ? !list : !last || last.kind === "head")) return null;
     if (m && (m[1] || !last || last.kind === "head" || last.kind === "number" || m[2] === "1")) out.push({ from: i, to: i, mark: m[0], text: l.slice(m[0].length).trim(), kind: m[1] ? "bullet" : "number" });
     else if (last && last.kind !== "head") { last.to = i; last.text += " " + l.trim(); } else out.push({ from: i, to: i, mark: "", text: l.trim(), kind: "text" });
   }
   return out.some((x) => x.kind !== "head" && /[<>\[\]`|~\\]|==/.test(bare(x.text))) ? null : out;
 }
 /** Text without bold marks and link addresses. */
-const bare = (t: string) => wiki(t).replace(/(?<!!)\[([^\]]+)\]\([^)\s]*\)/g, "$1").replace(/\*+/g, "");
+const bare = (t: string) => wiki(t).replace(/(?<!!)\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, "$1").replace(/\*+/g, "");
 const said = (x: Item) => (x.kind === "head" ? [] : bare(x.text).split(END).map(squash).filter((s) => /[\p{L}\p{N}]/u.test(s)));
 const GAP = /(\n(?:[ \t]*\n)+)/;
+/** The note's blocks (and the gaps between them) with what each says. A list is one thing, blank lines or not: when one part cannot be read as plain text, none of it is. */
+function blocks(body: string): { text: string; has: Item[] | null }[] {
+  const out = body.split(GAP).map((text) => ({ text, has: items(text) }));
+  for (let i = 0; i < out.length; i += 2) {
+    if (!/^\s*([-*+]|\d+[.)])\s/.test(out[i]!.text)) continue; let j = i; while (j + 2 < out.length && /^([ \t]|([-*+]|\d+[.)])\s)/.test(out[j + 2]!.text)) j += 2;
+    const run = out.slice(i, j + 1); if (run.some((b, n) => b.has === null || (n && b.has.some((x) => x.kind === "head")))) run.forEach((b) => { b.has = null; }); i = j;
+  }
+  return out;
+}
 /** The note as a Markdown renderer shows it: one entry for each sentence, and for each heading, quotation, table and so on (those start with a tag). */
 const CUT = "\u0001", TAG = "\u0002", IN = "\u0003", tag = (k: string) => (c: string) => CUT + c.split(CUT).map((x) => x.trim()).filter(Boolean).map((x) => TAG + k + x.replaceAll(TAG, IN)).join(CUT) + CUT, flat = (c: string) => c.replace(/[ \t]*\n\s*/g, " "), para = (c: string) => CUT + flat(c) + CUT, as = (k: string) => (c: string) => TAG + k + c;
 const wiki = (t: string) => t.replace(/(?<!!)\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (_, a, b) => b ?? a);
@@ -72,8 +80,8 @@ const view = (b: string): string[] => (Bun as any).markdown.render(wiki(b.replac
  *  A heading made any other way (underlined, or inside a list) can hold a claim, so it counts as other text. */
 export function read(body: string): { say: string[]; odd: boolean } {
   if (locked(body)) return { say: [], odd: true };
-  const shows = view(body), real = new Set(shows), say = body.split(GAP).flatMap((b) => items(b)?.flatMap(said) ?? []).filter((x) => real.has(x)), know = new Set(say);
-  const heads = body.split(GAP).flatMap((b) => items(b)?.filter((x) => x.kind === "head").flatMap((x) => view(x.text)) ?? []);
+  const shows = view(body), real = new Set(shows), all = blocks(body), say = all.flatMap((b) => b.has?.flatMap(said) ?? []).filter((x) => real.has(x)), know = new Set(say);
+  const heads = all.flatMap((b) => b.has?.filter((x) => x.kind === "head").flatMap((x) => view(x.text)) ?? []);
   return { say, odd: shows.some((x) => { const i = heads.indexOf(x); if (i >= 0) heads.splice(i, 1); return i < 0 && !know.has(x); }) };
 }
 /** Same text, in any order? Every change the gate makes must pass this. */
@@ -82,15 +90,15 @@ const same = (a: string[], b: string[]) => a.length === b.length && Bun.deepEqua
 const holds = (x: string, s: string) => x.replace(/[\u0002\u0003]./gu, " ").split(END).some((p) => squash(p) === s);
 /** The note without this sentence, or null when taking it out would touch anything else or leave a copy behind. */
 function without(body: string, s: string): string | null {
-  const out = body.split(GAP).map((block) => {
-    const ls: (string | null)[] = block.split("\n");
-    for (const x of items(block) ?? []) {
+  const out = blocks(body).map((b) => {
+    const ls: (string | null)[] = b.text.split("\n");
+    for (const x of b.has ?? []) {
       if (x.kind === "head" || !said(x).includes(s)) continue;
       const keep = x.text.split(END).filter((p) => squash(p) !== s); for (let i = x.from; i <= x.to; i++) ls[i] = null; if (keep.length) ls[x.from] = x.mark + keep.join(" ");
     }
     return ls.filter((l) => l !== null).join("\n");
   }).join("");
-  const rest = view(out); return same(rest, view(body).filter((x) => x !== s)) && !rest.some((x) => x.includes(TAG) && holds(x, s)) ? out : null;
+  const rest = view(out); return same(read(out).say, read(body).say.filter((x) => x !== s)) && same(rest, view(body).filter((x) => x !== s)) && !rest.some((x) => x.includes(TAG) && holds(x, s)) ? out : null;
 }
 /** The text without blank lines around it. Spaces at the start of the first line stay: they can make it code. */
 const tidy = (b: string) => b.replace(/^(?:[ \t]*\n)+/, "").trimEnd();
@@ -108,7 +116,7 @@ export class Gate {
   private counts(r: string) { return !!r && !/\.\.|%2e|\\/i.test(r) && (!this.limits.trusted || this.limits.trusted.some((t) => r === t || (t.endsWith("/") && r.startsWith(t)))); }
   /** Every source that counts and that any note cites, retired notes included, or that people listed in full. The newest edition of each. */
   private evidence() {
-    const out = new Map<string, string>(), cited = [...this.files.values()].flatMap((t) => { const p = parse(t); return (p ? list(p.fm.sources).map((s) => s?.resource) : [...t.matchAll(/resource:\s*["']?([^\s"',}]+)/g)].map((m) => m[1])).map((r) => this.base(r)); });
+    const out = new Map<string, string>(), cited = [...this.files.values()].flatMap((t) => { const p = parse(t); return (p ? list(p.fm.sources).map((s) => s?.resource ?? s) : [...t.matchAll(/resource:\s*["']?([^\s"',}]+)/g)].map((m) => m[1])).map((r) => this.base(r)); });
     for (const r of new Set([...cited, ...(this.limits.trusted ?? []).filter((t) => !t.endsWith("/"))])) {
       if (!this.counts(r)) continue;
       const copy = [...this.sources.keys()].filter((k) => k.startsWith(r + "@") && /^\d{4}-\d\d-\d\d/.test(k.slice(r.length + 1))).sort().pop(), text = this.sources.get(r) ?? (copy && this.sources.get(copy)); if (text) out.set(r, text);
@@ -163,7 +171,7 @@ export class Gate {
   private set(p: Note, k: string, v: any) { p.doc.set(k, node(p.doc, v)); p.fm = p.doc.toJS(); }
   /** Adds to a list and leaves what people wrote there as it was. */
   private push(p: Note, k: string, ...v: any[]) {
-    if (!v.length) return; entries(p, k); const n: any = p.doc.get(k, true); if (isSeq(n)) v.forEach((x) => n.items.push(node(p.doc, x))); else { const q: any = p.doc.createNode([]); q.items.push(...entries(p, k), ...v.map((x) => node(p.doc, x))); p.doc.set(k, q); } p.fm = p.doc.toJS();
+    if (!v.length) return; const n: any = p.doc.get(k, true); if (isSeq(n)) v.forEach((x) => n.items.push(node(p.doc, x))); else { const q: any = p.doc.createNode([]); q.items.push(...entries(p, k), ...v.map((x) => node(p.doc, x))); p.doc.set(k, q); } p.fm = p.doc.toJS();
   }
   /** Does this new version of a file keep every field people wrote? */
   private keeps(path: string, text: string, wrote = false) {
@@ -190,7 +198,7 @@ export class Gate {
     if (s.op === "merge") {
       const from = list(s.from), old = from.map((f) => this.live(f)); if (from.length < 2 || new Set(from).size !== from.length || old.some((o) => !o)) return "needs two or more live notes";
       const olds = old as Note[]; if (olds.some((o) => locked(o.body))) return "a read-only note"; if (olds.some((o) => this.contested(o))) return "settle the contradiction first";
-      const all = olds.map((o) => tidy(o.body)).join("\n\n"); if (!same(view(all), olds.flatMap((o) => view(o.body)))) return "it would change the text";
+      const all = olds.map((o) => tidy(o.body)).join("\n\n"); if (!same(view(all), olds.flatMap((o) => view(o.body))) || !same(read(all).say, olds.flatMap((o) => read(o.body).say))) return "it would change the text";
       const w = this.make(s, s, all, "Concept", out, this.carry(olds)); if (w) return w;
       olds.forEach((o, i) => { this.close(o, s, [{ rel: "merged-into", to: s.id }]); out.set(from[i], render(o.doc, o.body)); }); return null;
     }
@@ -208,16 +216,16 @@ export class Gate {
     const { say, odd } = read(p.body), save = () => { out.set(s.path, render(p.doc, p.body)); return null; };
     if (s.op === "cite") {
       const r = s.source; if (typeof r !== "string" || !/^[a-z][a-z0-9+.-]*:[^\s\p{C}]{1,500}$/iu.test(r) || !this.counts(this.base(r)) || /\.\.|%2e|\\/i.test(r)) return "that source does not count";
-      if (list(p.fm.sources).some((x) => this.base(x?.resource) === this.base(r))) return "already cited";
+      if (list(p.fm.sources).some((x) => this.base(x?.resource ?? x) === this.base(r))) return "already cited";
       this.push(p, "sources", { id: `c${list(p.fm.sources).length + 1}`, resource: r }); return save();
     }
     if (s.op === "link") {
       if (!RELS.includes(s.rel) || s.to === p.id || !this.notes().some(({ p: q }) => q.id === s.to)) return "not a link an agent can make";
-      if (list(p.fm.links).some((l) => l?.rel === s.rel && l.to === s.to)) return "already linked";
+      const to = this.notes().find(({ p: q }) => q.id === s.to)!.p; if (list(p.fm.links).some((l) => l?.rel === s.rel && means(l.to, to))) return "already linked";
       this.push(p, "links", { rel: s.rel, to: s.to, by: s.actor, at: s.at }); return save();
     }
     if (locked(p.body)) return "a read-only note";
-    if (s.op === "add") { const t = sentence(s.text); if (!t) return "not one plain sentence"; if (say.includes(t)) return "already there"; const b = p.body.trimEnd() + `\n\n${t}\n`; if (!same(view(b), [...view(p.body), t])) return "it would change other text"; this.wrote(p, s, b); return save(); }
+    if (s.op === "add") { const t = sentence(s.text); if (!t) return "not one plain sentence"; if (view(p.body).some((x) => holds(x, t))) return "already there"; const b = p.body.trimEnd() + `\n\n${t}\n`; if (!same(view(b), [...view(p.body), t]) || !same(read(b).say, [...say, t])) return "it would change other text"; this.wrote(p, s, b); return save(); }
     if (s.op === "remove") {
       const t = typeof s.text === "string" ? squash(s.text) : "", body = without(p.body, t); if (!say.includes(t) || body === null) return "not there as a plain sentence"; if (!read(body).say.length) return "the last sentence stays";
       const [now] = await this.judge([t]);
@@ -230,7 +238,7 @@ export class Gate {
     if (s.op === "split") {
       const into = list(s.into), blocks = tidy(p.body).split(/\n(?:[ \t]*\n)+(?![ \t\n])/); if (into.length < 2 || into.some((n) => !n || typeof n !== "object")) return "needs two or more"; if (this.contested(p)) return "settle the contradiction first";
       const used = into.flatMap((n) => list(n?.blocks)); if (used.length !== blocks.length || new Set(used).size !== used.length || used.some((n) => !Number.isInteger(n) || n < 1 || n > blocks.length)) return "every block goes in exactly one new note";
-      const text = (n: any) => [...list(n.blocks)].sort((a, b) => a - b).map((i) => blocks[i - 1]).join("\n\n"); if (!same(into.flatMap((n) => view(text(n))), view(p.body))) return "it would change the text";
+      const text = (n: any) => [...list(n.blocks)].sort((a, b) => a - b).map((i) => blocks[i - 1]).join("\n\n"); if (!same(into.flatMap((n) => view(text(n))), view(p.body)) || !same(into.flatMap((n) => read(text(n)).say), say)) return "it would change the text";
       for (const n of into) { const body = text(n); if (!read(body).say.length) return "a note needs a sentence"; const w = this.make(s, n, body, "Concept", out, this.carry([p])); if (w) return w; }
       this.close(p, s, into.map((n) => ({ rel: "split-into", to: n.id }))); return save();
     }

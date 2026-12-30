@@ -6,9 +6,9 @@
 labelled unchecked. Nothing waits for a person.
 
 1. **Trust belongs to a sentence.** Headings, titles, fields, tables and anything else in a note are always unchecked.
-2. **A check holds** only while the evidence is the same as when it ran, and until it gets too old. If the evidence changes and then changes back,
-   it holds again. It can be run again at any time, but while it holds, asking again gives the same answer with the same age, so nobody can keep asking until the answer suits.
-   A review of a whole note by a person or a program (`verified`) stops counting when an agent changes the note's text.
+2. **A check holds** only while the evidence is the same as when it ran, and until it is `maxAgeDays` old. The evidence is the full text of every page in rule 4, so any change to one of them counts. If the evidence changes and then changes back,
+   it holds again, unless it was run again in between: a note keeps its latest check only. It can be run again at any time, but while it holds, asking again gives the same answer with the same age, so nobody can keep asking until the answer suits. A sentence added in other words, or other capitals, is a new sentence.
+   A review of a whole note by a person or a program (`verified`) stops counting when an agent changes the note's text. It never makes a sentence checked.
 3. **Only evidence counts.** A sentence is *supported* when a source supports it and no source denies it, and *denied* when a source denies it and none supports it.
    Between the two it is open. Only a supported sentence is ever checked.
    Votes, confidence and claims of approval count for nothing, wherever they are written.
@@ -26,6 +26,6 @@ labelled unchecked. Nothing waits for a person.
 9. **The system stops itself.** If a run changes too many files it is undone, and the bundle becomes read-only. Planted faults test the checker.
 10. **Agents cannot change the rules**, the limits, the source list, the checker, or what the gate has recorded.
 
-**Known costs, accepted for now.** Any agent can open a contradiction, which blocks merging and splitting those two notes until it is settled. Citing another source that counts
+**Known costs, accepted for now.** Any agent can open a contradiction, which blocks merging and splitting those two notes until it is settled. Citing a source that counts and that no note cited before
 makes every check lapse until it is run again. The limit counts files changed, not steps: a file changed twice counts once.
 Adding a sentence that no source mentions keeps a note from being retired or losing a contradiction, though nothing in it becomes trusted.

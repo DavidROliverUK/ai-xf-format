@@ -68,3 +68,5 @@ G2's miss in round 3: splitting a note was refused because its old heading was d
 
 1. Agents send changes, not files. 2. The gate gathers evidence from every trusted source. 3. Say whether headings must be kept.
 4. Run the gate with the real checker. 5. A new tester, the same pass marks.
+
+**Round 5 (2026-12-30):** not passed. See `round-5/results.md`.
