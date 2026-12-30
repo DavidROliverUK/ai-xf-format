@@ -1,0 +1,167 @@
+[
+  {
+    "id": "daily-briefing",
+    "changes": [
+      {
+        "text": "Daily briefing started: All tool hires for 2026-11-01 scheduled.",
+        "sentence": "The note was created with the initial daily briefing.",
+        "by": "human:ann.lee",
+        "how": "typed",
+        "why": []
+      },
+      {
+        "text": "Daily briefing updated: Tool #27 now 15 days out of service.",
+        "sentence": "The status of tool #27 changed from 'available' to 'out of service'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["supplier-list/5"]
+      },
+      {
+        "text": "Daily briefing updated: Tool #42 rental rate increased to $45 per day.",
+        "sentence": "The rental rate for tool #42 changed from $40 to $45.",
+        "by": "human:raj.patel",
+        "how": "typed",
+        "why": ["mail/102"]
+      },
+      {
+        "text": "Daily briefing updated: Tool #27 returned to service after repair.",
+        "sentence": "The status of tool #27 changed from 'out of service' to 'available'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["daily-briefing"]
+      }
+    ]
+  },
+  {
+    "id": "monthly-revenue",
+    "changes": [
+      {
+        "text": "Monthly revenue report generated: Total revenue for 2026-10 is $12,340.",
+        "sentence": "The note was created with the initial revenue figure.",
+        "by": "human:raj.patel",
+        "how": "typed",
+        "why": []
+      },
+      {
+        "text": "Monthly revenue report updated: Adjusted for late payment on invoice #87, new total $12,520.",
+        "sentence": "The total revenue increased from $12,340 to $12,520.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["mail/87"]
+      },
+      {
+        "text": "Monthly revenue report updated: Applied discount for loyal customer, new total $12,400.",
+        "sentence": "The total revenue decreased from $12,520 to $12,400.",
+        "by": "human:ann.lee",
+        "how": "typed",
+        "why": ["call/45"]
+      },
+      {
+        "text": "Monthly revenue report updated: Finalized after audit, confirmed total $12,400.",
+        "sentence": "The note was finalized with the confirmed revenue figure.",
+        "by": "desk-agent/2.1",
+        "how": "written",
+        "why": ["monthly-revenue"]
+      }
+    ]
+  },
+  {
+    "id": "tool-availability",
+    "changes": [
+      {
+        "text": "Tool availability list created: Tool #58 is available for rent.",
+        "sentence": "The note was created with the initial availability status.",
+        "by": "human:ann.lee",
+        "how": "typed",
+        "why": []
+      },
+      {
+        "text": "Tool availability list updated: Tool #58 now requires maintenance, status set to 'maintenance'.",
+        "sentence": "The status of tool #58 changed from 'available' to 'maintenance'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["supplier-list/8"]
+      },
+      {
+        "text": "Tool availability list updated: Tool #61 rented out, status set to 'rented'.",
+        "sentence": "The status of tool #61 changed from 'available' to 'rented'.",
+        "by": "human:raj.patel",
+        "how": "typed",
+        "why": ["till-report/2026-10"]
+      },
+      {
+        "text": "Tool availability list updated: Tool #58 returned from maintenance, status set to 'available'.",
+        "sentence": "The status of tool #58 changed from 'maintenance' to 'available'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["tool-availability"]
+      }
+    ]
+  },
+  {
+    "id": "supplier-invoices",
+    "changes": [
+      {
+        "text": "Supplier invoices logged: Invoice #2026-07 from ToolCo paid $3,200.",
+        "sentence": "The note was created with the initial invoice entry.",
+        "by": "human:raj.patel",
+        "how": "typed",
+        "why": []
+      },
+      {
+        "text": "Supplier invoices logged: Invoice #2026-08 from HammerInc adjusted to $3,150 after discount.",
+        "sentence": "The amount of invoice #2026-08 changed from $3,200 to $3,150.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["mail/150"]
+      },
+      {
+        "text": "Supplier invoices logged: Invoice #2026-07 now marked as 'disputed', pending resolution.",
+        "sentence": "The status of invoice #2026-07 changed from 'paid' to 'disputed'.",
+        "by": "human:ann.lee",
+        "how": "typed",
+        "why": ["call/102"]
+      },
+      {
+        "text": "Supplier invoices logged: Invoice #2026-07 resolved, payment reprocessed, status set to 'paid'.",
+        "sentence": "The status of invoice #2026-07 changed from 'disputed' to 'paid'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["supplier-invoices"]
+      }
+    ]
+  },
+  {
+    "id": "maintenance-schedule",
+    "changes": [
+      {
+        "text": "Maintenance schedule initialized: Tool #42 due for routine check on 2026-12-05.",
+        "sentence": "The note was created with the initial maintenance date.",
+        "by": "human:ann.lee",
+        "how": "typed",
+        "why": []
+      },
+      {
+        "text": "Maintenance schedule updated: Tool #42 moved to 2026-12-15 due to rescheduling.",
+        "sentence": "The maintenance date for tool #42 changed from 2026-12-05 to 2026-12-15.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["call/88"]
+      },
+      {
+        "text": "Maintenance schedule updated: Tool #58 added for urgent inspection on 2026-11-20.",
+        "sentence": "A new maintenance entry added for tool #58 on 2026-11-20.",
+        "by": "human:raj.patel",
+        "how": "typed",
+        "why": ["mail/200"]
+      },
+      {
+        "text": "Maintenance schedule updated: Tool #42 maintenance completed, status set to 'completed'.",
+        "sentence": "The status of tool #42 changed from 'scheduled' to 'completed'.",
+        "by": "desk-agent/2.1",
+        "how": "computed",
+        "why": ["maintenance-schedule"]
+      }
+    ]
+  }
+]
