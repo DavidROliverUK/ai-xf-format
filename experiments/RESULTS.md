@@ -257,6 +257,28 @@ The two misses (q09, q11) need a second hop that one search-then-get cannot make
 
 ---
 
+## E17: a schema that moves knowledge between databases (pre-registered)
+
+**2026-12-04.** Full results in [`e17-schema/e17-results.md`](./e17-schema/e17-results.md). Types and rels declare their fields in
+the vocabulary files; AI-XF is the only thing passed between Postgres and Neo4j. Five of eight hypotheses passed. Every
+concept in every corpus came back identical, and two databases that were never AI-XF handed over all 1,603 values and
+437 foreign keys. Missed: H4 (86/87, an unclear test instruction), H6 (11/12, SPEC §7.1 does not say what `generated` without
+`at` means) and H8 (13/14 in Neo4j, which has no exact decimals). **Decision: nothing enters the spec until E17b.**
+
+## E17b: the schema with exact amounts, keys and a third store (pre-registered)
+
+**2026-12-05.** Full results in [`e17b-schema/e17b-results.md`](./e17b-schema/e17b-results.md). E17's three misses re-run with
+v0.6.1, v0.6.2 and a `scale` for decimals; DuckDB added as a third store; `key`, `origin` and `via` added so a database's tables
+can be rebuilt from the bundle alone. H1, H2, H4, H5 and H6 pass: every concept identical through Postgres, Neo4j, DuckDB and
+Postgres; 127 of 127 cases agree three ways; 12 of 12 questions in each store. An unseen credit union database handed over all
+1,164 values and 277 foreign keys and answered 8 of 8 of its own questions in each store. Missed by the letter: H3 (1 of 337
+custom names, `by`, is also a standard key) and H9 (DuckDB 21 of 22: it divides decimals as floating point). **Decision (2026-12-30): the schema is
+in the spec as Appendix E, v0.7.1, optional, with `key`, `origin` and `via`.** The plan's rule for H9 failing was to leave those three out. The
+author departs from it because all 20 rebuilt tables equalled their sources row for row in Postgres and DuckDB, a check made after the run,
+and because a reader may ignore all three.
+
+---
+
 ## v0.6.1: `generated` without `at` (2026-12-05)
 
 SPEC §7.1 did not say whether a verification is current when `generated` is present with no `at`, and the reference validator counted every event. v0.6.1 decides it: no event is current, and the validator warns and names the events. Checked with one new test (47 in all, passing under both parsers). Validator output at Level 3 was unchanged on all 15 bundles in `examples/` and `experiments/`. Not yet run on a real bundle that has such a concept.
@@ -363,3 +385,16 @@ Followed the new claim, out of all answers:
 - **Added in the port.** E20's code followed plain ids and aliases. The validator also follows paths and links into other held bundles, by the order of §9.2. A bundle that is not held cannot be found, so what was derived from it is unverified. This part has unit tests only, and no blind build.
 - **Real bundles.** `psychology-kb` (102 concepts) and `ai-concepts-kb` (63): validator findings are the same as under v0.6.2. Neither has a `derived-from` link or a change record, so neither tests the new rules.
 - **A crash fixed.** An impossible date such as 2026-02-30 stopped the validator with an error. It is now read as malformed.
+
+## v0.7.1: the schema enters the spec (2026-12-30)
+
+E17b's `PROPOSED-SCHEMA.md` became SPEC Appendix E. Sections 1 to 5 are normative for a tool that reads or writes a schema, and section 6 is
+guidance. The wording is the text E17b tested, with section numbers changed. `key`, `origin` and `via` are in, against the plan's rule for H9;
+the reason is in the E17b entry above and in the changelog. E17b was run again in full from this version on the same day, and its
+answers were the same as on 2026-12-05.
+
+`tools/ai-xf-schema.py` is new. It agrees with all 127 of E17b's cases, and gives the same warnings per file as E17b's loader on three
+hand-written bundles (33 warnings). It leaves out the loader's warning about `stale_after`, a standard field that the validator covers.
+What the loader does not check, and the tool does, is `from`, `to` and `max` on links: that has three unit tests and no independent check.
+57 tests pass under both YAML parsers. The validator's output for the two real bundles to hand is the same as v0.7's. Neither
+declares any fields, so no real bundle has a schema yet.

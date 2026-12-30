@@ -848,5 +848,47 @@ class ChangeRecords(unittest.TestCase):
         self.assertEqual(json.loads(self.tool("ai-xf-log.py", "check", root, "--json")[1])["unreadable_lines"], [5])
 
 
+class DeclaredSchema(unittest.TestCase):
+    """v0.7.1 (Appendix E): tools/ai-xf-schema.py on files. E17b's 127 cases cover the values."""
+
+    def setUp(self):
+        import tempfile
+        self.root = Path(tempfile.mkdtemp(prefix="ai-xf-schema-"))
+        self.addCleanup(shutil.rmtree, self.root, True)
+        system = {"name": "System", "fields": [{"name": "x-a-tier", "type": "integer", "required": True},
+                                               {"name": "x-a-cost", "type": "decimal", "scale": 2}, {"name": "title", "type": "string"}]}
+        owned = {"name": "owned-by", "from": ["System"], "to": ["Person"], "max": 1}
+        write_tree(self.root, {
+            "manifest.ai-xf.yaml": 'ai-xf: "0.7.1"\nname: a\nnamespace: a\nvocabularies:\n  types: ./vocab/types.json\n  rels: ./vocab/rels.json\n',
+            "vocab/types.json": json.dumps({"version": 1, "values": [system]}), "vocab/rels.json": json.dumps({"version": 1, "values": [owned]}),
+            "ada.md": "---\ntype: Person\nid: ada\n---\n", "team.md": "---\ntype: Team\nid: team\n---\n",
+            "api.md": "---\ntype: System\nid: api\nx-a-tier: 1\nx-a-cost: \"12.50\"\nx-other: yes\nlinks:\n  - rel: owned-by\n    to: ada\n---\n"})
+
+    def check(self):
+        p = subprocess.run(["uv", "run", "-q", "--with", "pyyaml", "python3", str(REPO_ROOT / "tools" / "ai-xf-schema.py"),
+                            "check", str(self.root), "--json"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return [(x["file"], x["message"]) for x in json.loads(p.stdout)]
+
+    def test_only_the_declaration_of_a_standard_key_is_reported_on_a_sound_bundle(self):
+        found = self.check()
+        self.assertEqual([f for f, _ in found], ["bundle vocabulary, types"])
+        self.assertIn("`title`", found[0][1])
+
+    def test_values_and_links_that_break_the_schema_are_reported_and_never_fail(self):
+        write_tree(self.root, {"api.md": "---\ntype: System\nid: api\nx-a-tier: high\nx-a-cost: \"1.005\"\nlinks:\n"
+                                         "  - rel: owned-by\n    to: ada\n  - rel: owned-by\n    to: team\n---\n",
+                               "ada.md": "---\ntype: Person\nid: ada\nlinks:\n  - rel: owned-by\n    to: not-held\n---\n"})
+        said = {f: [m for g, m in self.check() if g == f] for f in ("api.md", "ada.md")}
+        self.assertEqual(len(said["api.md"]), 4, said)               # a word for a number, three decimals, a Team, two owners
+        for part in ("x-a-tier", "x-a-cost", "ends at a Team", "at most 1"):
+            self.assertTrue(any(part in m for m in said["api.md"]), part)
+        self.assertEqual(len(said["ada.md"]), 1, said)               # starts at a Person; a target not held is never checked
+
+    def test_a_missing_required_field_is_reported(self):
+        write_tree(self.root, {"api.md": "---\ntype: System\nid: api\n---\n"})
+        self.assertIn(("api.md", "`x-a-tier` is missing"), self.check())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 AI-XF is a **specification** rather than an application: a markdown + YAML-frontmatter format for curated knowledge bundles, defined as a strict superset of the Open Knowledge Format (OKF) v0.3 (`open-knowledge-format/open-knowledge-format`; the original Google repo has been read-only since 2026-11-18). The deliverables are documents, a reference validator and evidence:
 
-- `SPEC.md`: the normative spec (v0.7 released 2026-12-30; v0.6 of 2026-11-28 included the OKF v0.3 rebase). The changelog is in §13.
+- `SPEC.md`: the normative spec (v0.7 and v0.7.1 released 2026-12-30; v0.6 of 2026-11-28 included the OKF v0.3 rebase). The changelog is in §13.
 - `CURATOR.md`: non-normative curation policy.
 - `examples/`: the worked bundle. It must pass at Level 3, and it doubles as the `payments` namespace in the experiments.
-- `tools/ai-xf-validate.py`: the reference validator. `tools/ai-xf-canon.py` is the reference canonicaliser (SPEC §5.7, Appendix D; needs PyYAML). `tools/ai-xf-log.py` reads change records (SPEC §10.2; needs PyYAML).
-- `experiments/`: runnable, mostly pre-registered evidence (E1–E16, E20, E21) behind each rule, summarised in `experiments/RESULTS.md`.
+- `tools/ai-xf-validate.py`: the reference validator. `tools/ai-xf-canon.py` is the reference canonicaliser (SPEC §5.7, Appendix D; needs PyYAML). `tools/ai-xf-log.py` reads change records (SPEC §10.2; needs PyYAML). `tools/ai-xf-schema.py` compares a bundle with the schema it declares (SPEC Appendix E; needs PyYAML).
+- `experiments/`: runnable, mostly pre-registered evidence (E1–E17b, E20, E21) behind each rule, summarised in `experiments/RESULTS.md`.
 
 ## Commands
 
@@ -31,6 +31,9 @@ python3 tools/ai-xf-validate.py <federation.ai-xf.yaml> --resolve <ns> <concept>
 experiments/e15-precedence/run.sh    # E15: resolution order, three-way agreement
 uv run --with pyyaml python3 tools/ai-xf-log.py check <bundle>             # change records against concepts
 uv run --with pyyaml python3 experiments/v0.7-release/agree.py             # tools vs E20, E21 and their blind builds (needs ruby, bun)
+uv run --with pyyaml python3 tools/ai-xf-schema.py check <bundle>          # values against the declared schema
+uv run --with pyyaml python3 experiments/v0.7-release/agree_schema.py      # the schema tool vs E17b's cases and loader (needs bun)
+experiments/e17b-schema/run.sh       # E17b end to end: Postgres, Neo4j, DuckDB (needs Apple's container)
 ```
 
 Each experiment directory has its own `run.sh`. Some need external tools: `uv`, qmd (E3), an MCP client (E4), ORAS + Cosign (E6), MyVault's exporter (E8) and bun for `bunx knowledgex` (E9). Scratch output goes to `/tmp` or gitignored paths.

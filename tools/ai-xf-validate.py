@@ -105,7 +105,7 @@ ROOT_INDEX_KEYS = ("okf_version", "title", "description", "license")
 # not resolve from its file's directory MAY resolve from the bundle root.
 OKF_TARGET = (0, 3)
 # The AI-XF spec version this validator checks against (SPEC.md header). `--version` prints it.
-AI_XF_VERSION = "0.7"
+AI_XF_VERSION = "0.7.1"
 LINK_STATES = {"open", "resolved"}
 OUTCOMES = {"superseded", "reconciled", "both-stand"}
 # AI-XF v0.2 actor spellings that deviate from OKF's convention (SPEC §7.3).

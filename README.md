@@ -13,13 +13,14 @@ AI-XF-aware agents read the same files and see more.
 
 | | |
 |---|---|
-| **Spec** | [`SPEC.md`](./SPEC.md) — v0.7 released (trust does not rise through derivation, and optional change records in `log.md`; built on OKF v0.3) |
-| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16), agent memory (E20) and who changed what, when, why and how (E21); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
+| **Spec** | [`SPEC.md`](./SPEC.md) — v0.7.1 released (an optional schema, so a bundle can move between databases; trust does not rise through derivation, and optional change records in `log.md`; built on OKF v0.3) |
+| **Experiments** | [`experiments/`](./experiments/) — runnable evidence: federation (E1–E7), freshness and interoperability (E8–E9), maturity journeys into a database, from a wiki and into another system (E10–E12), canonical form and withheld links (E13–E14), resolution order with an independent implementation (E15), the rebase on OKF v0.3 checked with OKF's own validator (E16), a schema that moves knowledge between databases (E17, E17b), agent memory (E20) and who changed what, when, why and how (E21); numbers in [`RESULTS.md`](./experiments/RESULTS.md) |
 | **Curation policy** (non-normative) | [`CURATOR.md`](./CURATOR.md) — seven rules and four numbers to paste into an agent's instructions |
 | **Worked example** | [`examples/`](./examples/) — passes the validator at Level 3 |
 | **Validator** | [`tools/ai-xf-validate.py`](./tools/ai-xf-validate.py) — conformance ladder, `--stats` (curation health and freshness), `--federation`, `--resolve` (explains how one link resolves); no dependencies |
 | **Canonical form** (v0.5) | [`tools/ai-xf-canon.py`](./tools/ai-xf-canon.py) — writes the one canonical serialisation of a concept and its `sha256:` content hash (SPEC §5.7, Appendix D); needs PyYAML |
 | **Change records** (v0.7) | [`tools/ai-xf-log.py`](./tools/ai-xf-log.py) — checks a log's records against the concepts, and traces what a source changed; needs PyYAML |
+| **Schema check** (v0.7.1) | [`tools/ai-xf-schema.py`](./tools/ai-xf-schema.py) — reports where a bundle differs from the fields it declares, as warnings only; needs PyYAML |
 
 ---
 
@@ -39,7 +40,7 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 
 ## What AI-XF adds to OKF
 
-| Capability | OKF v0.3 | AI-XF v0.7 |
+| Capability | OKF v0.3 | AI-XF v0.7.1 |
 |---|---|---|
 | Markdown + YAML, human-readable, git-diffable | ✅ | ✅ |
 | Only `type` required | ✅ | ✅ (Level 0) |
@@ -56,6 +57,7 @@ tombstone that says so, rather than deleting it. Everything stays "just files".
 | Retirement | keep the file, `status: deprecated` (guidance) | a concept that leaves a bundle **becomes a tombstone**; producers that regenerate a bundle retire on every run |
 | Timestamps | a date-time with an offset, or a date only | the same rule, applied to AI-XF's own edge timestamps; a date-time with no offset still read, with a warning |
 | Change records | — | *(v0.7)* optional: who changed which concept, when, why and how, with a hash of the text before and after, so a bad source can be traced |
+| Schema | — | *(v0.7.1)* optional: a type's own fields and what each relationship joins, in the vocabulary files, so a tool can load a bundle into a database, and back, with no code for that bundle |
 | Curation activity | prose `log.md` | controlled leading-word vocabulary, so a bundle can report its own Update : Creation ratio |
 | Binary assets | opaque URIs | **content-hash identity** and embedding pointers (`media`) |
 | Multiple teams | one bundle at a time | **federation**: namespaces, `namespace/id` and `ai-xf://namespace/id` links, shared vocabularies, a consumer manifest with per-bundle provenance (`ref` or OCI `digest`), a resolution rule that never crosses a bundle boundary silently, and `imported` copies that do not inherit trust |
@@ -129,6 +131,15 @@ unless a person has reviewed it (E20). And a `log.md` entry can end with a short
 record of who changed what, when, why and how, so a bad source can be followed
 to everything it touched (E21). Both were tested on invented bundles; use on
 real ones is still to come.
+
+**v0.7.1 lets knowledge change databases.** A vocabulary could name a type and
+could not say which fields it has, so every importer carried its own guesses.
+An optional schema now says. With it, bundles went through Postgres, Neo4j and
+DuckDB and came back identical, and databases that had never been AI-XF handed
+over every value and foreign key. The questions did not all survive: DuckDB
+gave one wrong answer in 22, because it divides money as floating point (E17,
+E17b). Moving data and getting the same answer from it are separate promises,
+and the format makes only the first.
 
 The format still cannot make a curator behave. That is policy, and it ships
 separately as [`CURATOR.md`](./CURATOR.md): search by meaning before writing,
@@ -230,6 +241,7 @@ python3 tools/ai-xf-validate.py path/to/bundle --level 3 --federation federation
 python3 tools/ai-xf-validate.py federation.ai-xf.yaml --resolve <namespace> <concept.md> <to>   # how one link resolves
 uv run --with pyyaml python3 tools/ai-xf-canon.py check path/to/bundle                         # canonical form
 uv run --with pyyaml python3 tools/ai-xf-log.py check path/to/bundle                           # change records against concepts
+uv run --with pyyaml python3 tools/ai-xf-schema.py check path/to/bundle                        # values against the declared schema
 uv run --with pyyaml python3 tools/ai-xf-log.py trace path/to/bundle <source>                  # what a source changed
 ```
 
@@ -292,6 +304,8 @@ be a superset of OKF; AI-XF is that superset written down.
   change records in `log.md`. Pre-registered and tested first (E20, E21); each
   rule was also built from its text alone by an independent AI agent, and agreed
   with the reference on 4,000 random cases.
+- **v0.7.1** (2026-12-30): an optional schema in the vocabulary files, so a bundle
+  can move between databases. Pre-registered and tested first (E17, E17b).
 
 ## Naming
 
@@ -305,9 +319,9 @@ and v0.4.1), and the validator still reads those spellings.
 
 ## Status
 
-AI-XF v0.7 is a draft designed for backward-compatible growth. v0.6 changes how a
+AI-XF v0.7.1 is a draft designed for backward-compatible growth. v0.6 changes how a
 name resolves only where the v0.5 text was silent, and follows OKF v0.3's two
-breaking changes (§13). Every v0.6 bundle is a valid v0.7 bundle, every v0.4 bundle
+breaking changes (§13). Every v0.6 bundle is a valid v0.7.1 bundle, every v0.4 bundle
 is a valid v0.5 bundle (canonical form is a SHOULD, never a reason to reject),
 every v0.3 bundle a valid v0.4 one, and every v0.2 bundle a valid v0.3 one; v0.1 bundles
 remain valid input, with their deprecated fields (`timestamp`,
