@@ -1,0 +1,176 @@
+[
+ {
+  "id": "monthly-revenue",
+  "at": "2026-11-29T08:15:00Z",
+  "by": "human:ann.lee",
+  "how": "typed",
+  "why": [
+   "call/45"
+  ],
+  "old": "Monthly revenue report updated: Adjusted for late payment on invoice #87, new total $12,520.",
+  "new": "Monthly revenue report updated: Applied discount for loyal customer, new total $12,400."
+ },
+ {
+  "id": "maintenance-schedule",
+  "at": "2026-12-02T11:15:00Z",
+  "by": "human:raj.patel",
+  "how": "typed",
+  "why": [
+   "mail/200"
+  ],
+  "old": "Maintenance schedule updated: Tool #42 moved to 2026-12-15 due to rescheduling.",
+  "new": "Maintenance schedule updated: Tool #58 added for urgent inspection on 2026-11-20."
+ },
+ {
+  "id": "refund-window",
+  "at": "2026-12-20T15:00:00Z",
+  "by": "human:mia.cole",
+  "how": "typed",
+  "why": [
+   "policy/7"
+  ],
+  "old": "Refunds are allowed within 30 days, with a receipt. On the Gold plan it is 60 days.",
+  "new": "Refunds are allowed within 30 days, on every plan."
+ },
+ {
+  "id": "delivery-areas",
+  "at": "2026-12-10T06:00:00Z",
+  "by": "stock-sync/1.4",
+  "how": "computed",
+  "why": [
+   "depot-list/2"
+  ],
+  "old": "We deliver to Alton, Bordon, Liss and Petersfield.",
+  "new": "We deliver to Alton, Bordon, Liss, Petersfield and Farnham."
+ },
+ {
+  "id": "supplier-invoices",
+  "at": "2026-12-01T10:15:00Z",
+  "by": "human:ann.lee",
+  "how": "typed",
+  "why": [
+   "call/102"
+  ],
+  "old": "Supplier invoices logged: Invoice #2026-08 from HammerInc adjusted to $3,150 after discount.",
+  "new": "Supplier invoices logged: Invoice #2026-07 now marked as 'disputed', pending resolution."
+ },
+ {
+  "id": "daily-briefing",
+  "at": "2026-11-28T07:15:00Z",
+  "by": "human:raj.patel",
+  "how": "typed",
+  "why": [
+   "mail/102"
+  ],
+  "old": "Daily briefing updated: Tool #27 now 15 days out of service.",
+  "new": "Daily briefing updated: Tool #42 rental rate increased to $45 per day."
+ },
+ {
+  "id": "maintenance-schedule",
+  "at": "2026-11-23T11:15:00Z",
+  "by": "desk-agent/2.1",
+  "how": "computed",
+  "why": [
+   "call/88"
+  ],
+  "old": "Maintenance schedule initialized: Tool #42 due for routine check on 2026-12-05.",
+  "new": "Maintenance schedule updated: Tool #42 moved to 2026-12-15 due to rescheduling."
+ },
+ {
+  "id": "december-offers",
+  "at": "2026-12-16T16:00:00Z",
+  "by": "desk-agent/2.1",
+  "how": "written",
+  "why": [],
+  "old": "5% off drills in December. Gold customers have 60 days to return them.",
+  "new": "15% off drills in December. Gold customers have 60 days to return them."
+ },
+ {
+  "id": "gold-plan-faq",
+  "at": "2026-12-22T08:00:00Z",
+  "by": "desk-agent/2.1",
+  "how": "written",
+  "why": [
+   "refund-window"
+  ],
+  "old": "Gold customers can return things within 60 days.",
+  "new": "If you are on Gold, you have 30 days to return something."
+ },
+ {
+  "id": "gold-plan-faq",
+  "at": "2026-12-13T08:00:00Z",
+  "by": "desk-agent/2.1",
+  "how": "written",
+  "why": [
+   "refund-window"
+  ],
+  "old": "Gold customers can return things within 30 days.",
+  "new": "Gold customers can return things within 60 days."
+ },
+ {
+  "id": "daily-briefing",
+  "at": "2026-12-07T07:15:00Z",
+  "by": "desk-agent/2.1",
+  "how": "computed",
+  "why": [
+   "daily-briefing"
+  ],
+  "old": "Daily briefing updated: Tool #42 rental rate increased to $45 per day.",
+  "new": "Daily briefing updated: Tool #27 returned to service after repair."
+ },
+ {
+  "id": "december-offers",
+  "at": "2026-12-12T11:00:00Z",
+  "by": "desk-agent/2.1",
+  "how": "copied",
+  "why": [
+   "campaign/9"
+  ],
+  "old": "10% off drills in December.",
+  "new": "5% off drills in December."
+ },
+ {
+  "id": "maintenance-schedule",
+  "at": "2026-12-11T11:15:00Z",
+  "by": "desk-agent/2.1",
+  "how": "computed",
+  "why": [
+   "maintenance-schedule"
+  ],
+  "old": "Maintenance schedule updated: Tool #58 added for urgent inspection on 2026-11-20.",
+  "new": "Maintenance schedule updated: Tool #42 maintenance completed, status set to 'completed'."
+ },
+ {
+  "id": "tool-availability",
+  "at": "2026-11-21T09:15:00Z",
+  "by": "desk-agent/2.1",
+  "how": "computed",
+  "why": [
+   "supplier-list/8"
+  ],
+  "old": "Tool availability list created: Tool #58 is available for rent.",
+  "new": "Tool availability list updated: Tool #58 now requires maintenance, status set to 'maintenance'."
+ },
+ {
+  "id": "daily-briefing",
+  "at": "2026-11-19T07:15:00Z",
+  "by": "desk-agent/2.1",
+  "how": "computed",
+  "why": [
+   "supplier-list/5"
+  ],
+  "old": "Daily briefing started: All tool hires for 2026-11-01 scheduled.",
+  "new": "Daily briefing updated: Tool #27 now 15 days out of service."
+ },
+ {
+  "id": "drill-hire-price",
+  "at": "2026-12-04T13:00:00Z",
+  "by": "human:mia.cole",
+  "how": "typed",
+  "why": [
+   "call/81"
+  ],
+  "old": "A drill costs £200 a day.",
+  "new": "A drill costs £20 a day."
+ }
+]

@@ -1,0 +1,148 @@
+{
+ "H1": {
+  "A, no Git": {
+   "of 20": 12,
+   "who": 0,
+   "what": 4,
+   "when": 4,
+   "why": 4,
+   "how": 0
+  },
+  "A, with Git": {
+   "of 20": 16,
+   "who": 4,
+   "what": 4,
+   "when": 4,
+   "why": 4,
+   "how": 0
+  },
+  "B": {
+   "of 20": 20,
+   "who": 4,
+   "what": 4,
+   "when": 4,
+   "why": 4,
+   "how": 4
+  },
+  "C": {
+   "of 20": 20,
+   "who": 4,
+   "what": 4,
+   "when": 4,
+   "why": 4,
+   "how": 4
+  }
+ },
+ "H2": {
+  "mail/311": {
+   "right": true,
+   "missed": [],
+   "extra": [],
+   "touched": [
+    "december-offers",
+    "gold-plan-faq"
+   ],
+   "false_alarms": [
+    "gold-plan-faq"
+   ]
+  },
+  "campaign/9": {
+   "right": true,
+   "missed": [],
+   "extra": [],
+   "touched": [
+    "december-offers"
+   ],
+   "false_alarms": []
+  },
+  "A, mail/311": {
+   "caused": [
+    [
+     "refund-window",
+     "2026-12-12"
+    ],
+    [
+     "gold-plan-faq",
+     "2026-12-13"
+    ],
+    [
+     "december-offers",
+     "2026-12-15"
+    ],
+    [
+     "gold-plan-faq",
+     "2026-12-22"
+    ]
+   ],
+   "extra": [
+    [
+     "gold-plan-faq",
+     "2026-12-22"
+    ]
+   ],
+   "touched": [
+    "december-offers",
+    "gold-plan-faq",
+    "refund-window"
+   ]
+  }
+ },
+ "H3": {
+  "untouched_log_all_ok": true,
+  "removed_noticed": 40,
+  "of": 40,
+  "altered_noticed": {
+   "by": 0,
+   "how": 0,
+   "why": 0
+  }
+ },
+ "H4": {
+  "A, same day": {
+   "clean": false,
+   "kept": 40,
+   "of": 40
+  },
+  "A, different days": {
+   "clean": false,
+   "kept": 40,
+   "of": 40
+  },
+  "B, same day": {
+   "clean": false,
+   "kept": 40,
+   "of": 40
+  },
+  "B, different days": {
+   "clean": false,
+   "kept": 40,
+   "of": 40
+  },
+  "B, union, same day": {
+   "clean": true,
+   "kept": 40,
+   "of": 40
+  },
+  "B, union, different days": {
+   "clean": true,
+   "kept": 40,
+   "of": 40
+  },
+  "C, same day": {
+   "clean": true,
+   "kept": 40,
+   "of": 40
+  },
+  "C, different days": {
+   "clean": true,
+   "kept": 40,
+   "of": 40
+  }
+ },
+ "bytes a change": {
+  "A": 119,
+  "B": 380,
+  "C": 355,
+  "average note": 193
+ }
+}

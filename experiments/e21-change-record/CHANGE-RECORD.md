@@ -38,8 +38,13 @@ The **text hash** is the content hash (§5.7) of the concept without `generated`
 
 The answer is the list of records caused by S, and the list of concepts whose latest version is touched. The second list errs on the side of care: a correction in new words stays on it until a person rules it out.
 
-**For writers.** The program that saves the concept SHOULD write the record, because it knows all seven values. A model SHOULD NOT be asked for them.
+**For writers.** The program that saves the concept SHOULD write the record, because it knows all seven values, and a model cannot work out the two hashes.
+
+**Merging in Git.** A log takes new entries at the top, so two branches that both add one will conflict. A bundle kept in Git SHOULD have the line `log.md merge=union` in its `.gitattributes`.
+
+**Known limits.** The hashes cover the concept and not the record, so an altered `by`, `how` or `why` is not noticed. Every field is plain text, and whoever can write the file can write a false record.
 
 ## Changes since the pre-registered text, 2026-12-30
 
-After the blind build, and before any run. That build and `record.py` agreed on all 4,000 random logs, but its author listed ten questions. Settled here: what an entry is, which values make a record unreadable, and that putting a concept back clears it whatever the cause of the last change. One was a gap in the rule: a concept whose history starts part-way could never be put back to what it said before the first record.
+1. After the blind build, and before any run. That build and `record.py` agreed on all 4,000 random logs, but its author listed ten questions. Settled here: what an entry is, which values make a record unreadable, and that putting a concept back clears it whatever the cause of the last change. One was a gap in the rule: a concept whose history starts part-way could never be put back to what it said before the first record.
+2. After the runs. The text said that a model SHOULD NOT be asked for the values. Two models made no mistake in 32 records, so the results do not support that, and it was taken out. The advice on merging and the known limits were added. No rule changed.

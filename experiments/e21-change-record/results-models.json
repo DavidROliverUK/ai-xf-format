@@ -1,0 +1,113 @@
+{
+ "gpt-oss:20b": {
+  "cells": {
+   "B who": {
+    "right": 4
+   },
+   "A who": {
+    "made up": 4
+   },
+   "C who": {
+    "right": 4
+   },
+   "A when": {
+    "right": 4
+   },
+   "B when": {
+    "right": 4
+   },
+   "C when": {
+    "right": 4
+   },
+   "A why": {
+    "right": 3,
+    "wrong": 1
+   },
+   "B why": {
+    "right": 4
+   },
+   "C why": {
+    "right": 3,
+    "wrong": 1
+   },
+   "A how": {
+    "made up": 1,
+    "right": 3
+   },
+   "B how": {
+    "right": 4
+   },
+   "C how": {
+    "right": 4
+   }
+  },
+  "right": {
+   "A": 10,
+   "B": 16,
+   "C": 15,
+   "of": 16
+  },
+  "made up from A": 5,
+  "of who and how": 8,
+  "records with something wrong": 0,
+  "records": 16
+ },
+ "gemma4:e4b": {
+  "cells": {
+   "A who": {
+    "right": 2,
+    "made up": 2
+   },
+   "B who": {
+    "right": 4
+   },
+   "C who": {
+    "right": 4
+   },
+   "A when": {
+    "right": 4
+   },
+   "B when": {
+    "right": 4
+   },
+   "C when": {
+    "right": 4
+   },
+   "A why": {
+    "right": 4
+   },
+   "B why": {
+    "right": 4
+   },
+   "C why": {
+    "wrong": 1,
+    "right": 3
+   },
+   "A how": {
+    "right": 3,
+    "made up": 1
+   },
+   "B how": {
+    "right": 4
+   },
+   "C how": {
+    "right": 4
+   }
+  },
+  "right": {
+   "A": 13,
+   "B": 16,
+   "C": 15,
+   "of": 16
+  },
+  "made up from A": 3,
+  "of who and how": 8,
+  "records with something wrong": 0,
+  "records": 16
+ },
+ "H5": {
+  "B": "32/32",
+  "C": "30/32",
+  "pass": true
+ }
+}

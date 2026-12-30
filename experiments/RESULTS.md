@@ -327,3 +327,30 @@ Followed the new claim, out of all answers:
 **Independent implementations.** Built from the text alone by two separate agents, both Claude. The first differed from `rule.py` in 395 of 2,000 random bundles, and led to a rewrite. The second, from the new text, agreed on 4,000 of 4,000.
 
 **Decision under the plan's rule:** H1 to H4, H6 and H7 pass, so the rule goes forward **as a proposal**, with H8's split said beside it. No spec change and no release until it has been reviewed, and tried on bundles that use `derived-from` in earnest.
+
+## E21: who changed what, when, why and how
+
+**2026-12-30.** Plan fixed in commit `e79f776` before any run. A is `log.md` as §10.2 asks, at its best. B adds one JSON record to each log entry. C keeps a file for each change.
+
+| | Pass mark | Result |
+|---|---|---|
+| H1 20 questions, by program, no Git | B or C 18, and 5 more than A | **pass**: A 12, B 20, C 20 (A with Git, 16) |
+| H2 trace two bad sources | all, and no others | **pass**, both exact |
+| H3 one record taken out | 40 of 40 noticed | **pass** |
+| H4 two writers on Git branches | B merges with every record, given `merge=union` | **pass**, 40 of 40. Without that setting A and B both conflict. C never does |
+| H5 two models answer from the record | B at least 80 %, within 10 points of C | **pass**: B 32 of 32, C 30 of 32 |
+
+**Decision under the plan's rule: B goes forward as a proposal, and C is dropped.** Not a release: it needs review and use on a real bundle.
+
+**Recorded, no pass mark**
+- **Made-up answers.** Asked who made a change or how, from log A, which does not say, the two models gave an answer 8 times in 16. For "who" it was 6 in 8, and each time they named the thing that prompted the change. The question said "who or what", which may have invited it.
+- **A prediction that failed.** Models were expected to spoil more than 10 % of the records they wrote. They spoiled none of 32. They were told every fact plainly, so this tests copying down and not honesty or a long session.
+- **A does better than expected at tracing.** With its sources named, it found all three changes that `mail/311` caused, and one false one. Most of the value of tracing comes from naming the source, which v0.6.2 already asks for.
+- **It is rarely done.** Read by hand, of 36 entries in this repository's own logs, 6 name a cause, 2 name who, and none says how the words arrived.
+- **Altered records.** A changed `by`, `how` or `why` was noticed 0 times in 40 each, as expected.
+- **A correction in new words** stays on the touched list, as expected: one false alarm.
+- **Cost.** 119 bytes a change for A, 380 for B, 355 for C. The average note in this bundle is 193 bytes, so the record is bigger than the note.
+
+**Independent implementations.** Two blind builds by separate agents, both Claude. The first agreed on 4,000 of 4,000 random logs before any run. Its questions led to a clearer text and one repaired gap, and the second agreed on 4,000 of 4,000 with that text.
+
+**Limits.** H1 is mostly true by construction. One invented bundle, 40 changes, two small models asked once each, and eight cases or fewer behind each share. The merge was tested with Git on the command line and not with a hosting service's merge button. No Claude models, because the gateway returned nothing for them.

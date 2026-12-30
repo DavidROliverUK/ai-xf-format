@@ -57,7 +57,7 @@ res["H2"] = {}
 for s, (want, still) in TRUE.items():
     ca, to = trace(rb, s); got = [(r["id"], r["at"][:10]) for r in ca]
     res["H2"][s] = dict(right=got == want, missed=[x for x in want if x not in got], extra=[x for x in got if x not in want], touched=to, false_alarms=[x for x in to if x not in still])
-noput = [{**r, "after": f"{n}"} for n, r in enumerate({"why": e["why"], "id": e["id"], "at": e["when"]} for e in reversed(a))]
+noput = [{**r, "before": "not known", "after": f"{n}"} for n, r in enumerate({"why": e["why"], "id": e["id"], "at": e["when"]} for e in reversed(a))]
 ca, to = trace(noput, "mail/311"); res["H2"]["A, mail/311"] = dict(caused=[(r["id"], r["at"]) for r in ca], extra=[(r["id"], r["at"]) for r in ca if (r["id"], r["at"]) not in TRUE["mail/311"][0]], touched=to)
 
 # H3 and altered records
